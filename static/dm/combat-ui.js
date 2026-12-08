@@ -59,14 +59,14 @@ async function loadCharacterSummons(charId, charName) {
     _summonDMCharName = charName;
     _summonDMLevel = charLevel || 1;
 
-    let html = `<div class="modal-overlay" id="summonModalDM" onclick="if(event.target===this)closeSummonModalDM()">
+    let html = `<div class="modal-overlay" id="summonModalDM">
       <div class="modal-content" style="max-width:600px">
-        <button class="modal-close" onclick="closeSummonModalDM()">✕</button>
+        <button class="modal-close" data-action="closeSummonModalDM">✕</button>
         <h2 style="margin:0 0 0.5rem 0">⚡ Summon for ${charName} (Lv${_summonDMLevel})</h2>
         <p style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.75rem">Adds to sheet + auto-inserts into initiative</p>
         <div style="margin-bottom:0.75rem">
           <label style="font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:0.25rem">Quick Template</label>
-          <select id="summon-template-dm" onchange="fillSummonTemplateDM(this.value)" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem">
+          <select id="summon-template-dm" data-action-map='{"change":"fillSummonTemplateDM"}' data-call='{"a":[{"p":"value"}]}'  style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem">
             <option value="">— Custom —</option>`;
 
     const categories = {
@@ -95,7 +95,7 @@ async function loadCharacterSummons(charId, charName) {
         <div id="summon-spell-level-row-dm" style="display:none;margin-bottom:0.75rem">
           <label style="font-size:0.7rem;color:var(--text-muted)">Spell Level</label>
           <input id="s-spell-level-dm" type="number" min="1" max="9" value="3" style="width:80px;padding:0.3rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem;margin-left:0.5rem"
-            onchange="fillSummonTemplateDM(document.getElementById('summon-template-dm').value)">
+            data-action-map='{"change":"refillSummonTemplateDM"}' data-call='{"a":[]}'>
           <span id="summon-hp-calc-dm" style="font-size:0.65rem;color:var(--text-muted);margin-left:0.5rem"></span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem">
@@ -114,16 +114,24 @@ async function loadCharacterSummons(charId, charName) {
           <input id="s-source-dm" style="width:100%;padding:0.3rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem" placeholder="find_familiar">
         </div>
         <div style="display:flex;gap:0.5rem;margin-top:1rem">
-          <button class="btn btn-primary" onclick="addSummonDM()" style="flex:1">Add to Combat ⚡</button>
-          <button class="btn btn-outline" onclick="closeSummonModalDM()">Cancel</button>
+          <button class="btn btn-primary" data-action="addSummonDM" style="flex:1">Add to Combat ⚡</button>
+          <button class="btn btn-outline" data-action="closeSummonModalDM">Cancel</button>
         </div>
       </div>
     </div>`;
     document.body.insertAdjacentHTML('beforeend', html);
     requestAnimationFrame(() => {
       const modal = document.getElementById('summonModalDM');
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.classList.add('open');
+        modal.addEventListener('click', e => { if (e.target === modal) closeSummonModalDM(); });
+      }
     });
+  }
+
+  function refillSummonTemplateDM() {
+    const sel = document.getElementById('summon-template-dm');
+    if (sel) fillSummonTemplateDM(sel.value);
   }
 
   function closeSummonModalDM() {
@@ -692,8 +700,8 @@ function renderBenchedNpcs() {
         <div class="init-name">${dmEsc(p.name || '')} ${badge} <button class="init-btn" data-en-id="${Number(p.en_id)}" title="View details" style="font-size:0.65rem;padding:0 0.2rem">📋</button></div>
         <div class="init-meta">AC ${p.ac} · HP ${p.hp_current}/${p.hp_max}</div>
       </div>
-      <button class="init-btn" onclick="event.stopPropagation();unbenchCombatant(${p.en_id})" title="Return to combat" style="color:var(--success)">▶</button>
-      <button class="init-btn" onclick="event.stopPropagation();removeBenchedCombatant(${p.en_id})" title="Remove permanently" style="color:var(--danger);font-size:0.7rem">✕</button>
+      <button class="init-btn" data-en-id="${Number(p.en_id)}" data-action="unbenchCombatant" data-call='{"stop":1,"a":[{"d":"en-id","int":true}]}' title="Return to combat" style="color:var(--success)">▶</button>
+      <button class="init-btn" data-en-id="${Number(p.en_id)}" data-action="removeBenchedCombatant" data-call='{"stop":1,"a":[{"d":"en-id","int":true}]}' title="Remove permanently" style="color:var(--danger);font-size:0.7rem">✕</button>
     </div>`;
   }).join('');
 }
@@ -850,7 +858,7 @@ function filterCombatCreatures() {
       ${c._kind === 'monster' ? charPortraitTile(null, c.name, {size: 26, src: '/api/ref-image/creature/' + encodeURIComponent(c.name) + '?size=52'}) : ''}
       ${infoBtn}
       <span style="font-size:0.78rem;flex:1 1 auto;min-width:0;overflow-wrap:break-word;word-break:break-word">${kindBadge} <strong>${c.name}</strong> <span style="color:var(--text-muted)">${detailDisplay} · ${hpDisplay}</span>${sourceHtml}</span>
-      <button class="btn btn-primary btn-sm" style="flex-shrink:0;font-size:0.7rem" onclick="addCombatCreature(${_combatCreatureCache.indexOf(c)})">+ Add</button>
+      <button class="btn btn-primary btn-sm" style="flex-shrink:0;font-size:0.7rem" data-cidx="${_combatCreatureCache.indexOf(c)}" data-action="addCombatCreature" data-call='{"a":[{"d":"cidx","int":true}]}' >+ Add</button>
     </div>`;
   });
   if (filtered.length > 20) {
