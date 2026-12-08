@@ -31,8 +31,7 @@ function charPortraitTile(charId, name, opts) {
   if (direct) {
     return `<img src="${esc(direct)}" alt="${esc(label)}" loading="lazy" decoding="async"
       class="${cls} cp-clickable" style="${style}" data-cp-fallback="${esc(initial)}"
-      data-full="${esc(direct)}" data-label="${esc(label)}" title="Click to view full size"
-      onclick="openPortraitFull(event, this)" onerror="charPortraitFallback(this)">`;
+      data-full="${esc(direct)}" data-label="${esc(label)}" title="Click to view full size">`;
   }
   if (!charId || opts.hasPortrait === false) {
     return `<span class="${cls} char-portrait-empty" style="${style};font-size:${Math.round(size * 0.42)}px" aria-hidden="true">${esc(initial)}</span>`;
@@ -43,8 +42,7 @@ function charPortraitTile(charId, name, opts) {
   return `<img src="${tile}" alt="${esc(label)} portrait"
     loading="lazy" decoding="async" class="${cls} cp-clickable" style="${style}"
     data-cp-fallback="${esc(initial)}" data-full="${esc(tile)}" data-label="${esc(label)}"
-    title="Click to view full size" onclick="openPortraitFull(event, this)"
-    onerror="charPortraitFallback(this)">`;
+    title="Click to view full size">`;
 }
 
 /* Click any portrait or reference image to see it full size.
@@ -127,9 +125,36 @@ function refArtImg(kind, name, px) {
   return `<img src="${src}"
     alt="${String(name)}" loading="lazy" decoding="async" class="cp-clickable"
     data-full="${src}" data-label="${String(name)}" title="Click to view full size"
-    onclick="openPortraitFull(event, this)"
-    style="float:right;width:${size}px;max-width:40%;height:auto;border-radius:8px;margin:0 0 0.6rem 0.9rem;border:1px solid var(--border);cursor:zoom-in"
-    onerror="this.style.display='none'">`;
+    data-cp-hide-if-broken="1"
+    style="float:right;width:${size}px;max-width:40%;height:auto;border-radius:8px;margin:0 0 0.6rem 0.9rem;border:1px solid var(--border);cursor:zoom-in">`;
+}
+
+/* Wire the tiles once, from here, instead of writing onclick/onerror into every
+ * tile's markup.
+ *
+ * `error` does not bubble, so the fallback needs the capture phase; the click
+ * is delegated on the bubble phase and `openPortraitFull` still stops the event
+ * so tiles keep working inside clickable rows. A CSP without 'unsafe-inline'
+ * would silently kill the attributes this replaces, leaving broken-image
+ * glyphs in every list.
+ */
+if (!window.__cpTileWiring) {
+  window.__cpTileWiring = true;
+  document.addEventListener('error', function (ev) {
+    const el = ev.target;
+    if (!el || el.tagName !== 'IMG') return;
+    if (el.hasAttribute('data-cp-hide-if-broken')) { el.style.display = 'none'; return; }
+    if (el.hasAttribute('data-cp-fallback')) charPortraitFallback(el);
+  }, true);
+  document.addEventListener('click', function (ev) {
+    const el = ev.target && ev.target.closest ? ev.target.closest('img[data-full]') : null;
+    if (el) openPortraitFull(ev, el);
+  });
+  // Tiles that already errored before this file ran (cached 404, bfcache restore)
+  // would never be revisited by the capture listener.
+  document.querySelectorAll('img[data-cp-fallback]').forEach(function (img) {
+    if (img.complete && img.naturalWidth === 0) charPortraitFallback(img);
+  });
 }
 
 /* Read an <input type=file> pick and downscale it in the browser.

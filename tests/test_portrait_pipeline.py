@@ -273,7 +273,11 @@ class TestNoPageInlinesABlob:
     def test_macro_and_tile_helper_support_npcs_and_fallbacks(self):
         tpl = (ROOT / "templates" / "_char_portrait.html").read_text()
         assert "kind == 'npc'" in tpl and "/api/dm/npc/" in tpl
-        assert "charPortraitFallback(this)" in tpl, "a stale flag must not show a broken image"
+        # the fallback is wired once by char-portrait.js (capture phase, because
+        # `error` does not bubble); the template only tags the tile
+        assert "data-cp-fallback=" in tpl, "a stale flag must not show a broken image"
+        js_wiring = (ROOT / "static" / "char-portrait.js").read_text()
+        assert "data-cp-fallback" in js_wiring and "'error'" in js_wiring and ", true)" in js_wiring
         js = (ROOT / "static" / "char-portrait.js").read_text()
         assert "opts.kind === 'npc'" in js and "'/api/dm/npc/'" in js
 

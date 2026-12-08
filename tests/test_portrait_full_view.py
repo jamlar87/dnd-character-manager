@@ -65,3 +65,25 @@ def test_the_shared_js_builders_are_wired():
     assert "size=1024" in js or "1024" in js
     # Tiles live inside clickable rows and pickers; without this a click would do both things.
     assert "stopPropagation" in js
+
+
+def test_no_inline_event_handlers_survive_in_the_tile():
+    """A CSP without 'unsafe-inline' drops onclick/onerror silently.
+
+    Both sides used to put onclick="openPortraitFull(...)" and
+    onerror="charPortraitFallback(this)" straight into the markup, which also
+    meant every rendered tile carried the same handler text. Delegation in
+    char-portrait.js replaces them; this keeps them from creeping back.
+    """
+    import re
+
+    for kwargs in (
+        dict(char_id=9, name="Tile", has_portrait=1, size=40),
+        dict(char_id=0, name="Ref", has_portrait=1, size=40,
+             src_override="/api/ref-image/creature/X?size=64"),
+    ):
+        out = _macro_html(**kwargs)
+        assert not re.search(r"\son[a-z]+\s*=", out), out
+
+    js = (ROOT / "static" / "char-portrait.js").read_text()
+    assert not re.search(r"\son(click|error|load)\s*=", js), "inline handler string is back in the JS builders"
