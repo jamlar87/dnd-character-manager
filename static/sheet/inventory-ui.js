@@ -1,4 +1,87 @@
 /* sheet/inventory-ui.js — split out of static/sheet.js (Stage 5, classic script, shares window scope). */
+
+/* Escape a string for use inside an HTML attribute or text node. Item names come
+ * from the DB and from user typing, so they must never be concatenated raw into
+ * markup — a stray quote used to break the whole card. */
+function invAttr(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* ── delegated handlers ──
+ * These cards are rebuilt constantly (renderEquipped, addInventoryCard, the
+ * picker), so they carry data-action/data-call instead of inline on* strings.
+ * The dispatcher in static/ui/events.js resolves them at document level, which
+ * means freshly built markup needs no re-binding and stays CSP-clean.
+ * Argument tokens: {"e":true} = the element (inline `this`), {"v":true} = the
+ * event, {"closest":sel,"q":sel,"p":prop} / {"...","d":datasetKey} = reads.
+ */
+function invAttrMap() {
+  return JSON.stringify({ dragstart: 'handleDragStart', dragend: 'handleDragEnd' });
+}
+
+/* Dragging carries the item name / source / qty as call arguments, so the card
+ * has to publish them on itself rather than in a per-card inline string. */
+function invDragCallMap(source, qty) {
+  return JSON.stringify({
+    dragstart: { a: [{ v: true }, { closest: '.item-card', d: 'item-name' },
+                     { s: source || 'inventory' }, { n: qty || 1 }] },
+    dragend: { a: [{ v: true }] }
+  });
+}
+
+function invWireDrag(card, source, qty) {
+  card.setAttribute('data-action-map', invAttrMap());
+  card.setAttribute('data-call-map', invDragCallMap(source, qty));
+}
+
+function invEditingOn(el) {
+  const card = el.closest('.item-card');
+  if (card) card.classList.add('editing');
+}
+
+function invEditingOff(el) {
+  const card = el.closest('.item-card');
+  if (card) card.classList.remove('editing');
+}
+
+/* Rename in place. The card's data-item-name is the drag/attune key, so it has
+ * to follow the input — a stale key made the card un-draggable and its badges
+ * act on the old name. */
+function invNameChanged(el) {
+  const card = el.closest('.item-card');
+  const name = (el.value || '').trim();
+  if (card) card.setAttribute('data-item-name', name);
+  autoSaveInventory();
+  tagWeapons();
+}
+
+/* One card layout for equipped + inventory + picker inserts. Keeping a single
+ * builder is the point: three near-identical copies had already drifted (one had
+ * no expand button, another no attunement badge). */
+function invCardHTML(opts) {
+  const o = opts || {};
+  const value = o.value == null ? '' : o.value;
+  const qty = o.qty || 1;
+  const qtyBadge = qty > 1
+    ? `<span class="item-qty" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"closest":".item-card","q":".item-expand-btn"}]}' title="Click to expand" style="cursor:pointer">${qty}</span>`
+    : '';
+  return `<span class="drag-handle" title="Drag to move">⋮⋮</span>
+    <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"e":true}]}' title="Expand">▶</button>
+    <input type="text" ${o.placeholder ? `placeholder="${invAttr(o.placeholder)}" ` : `value="${invAttr(value)}" `}class="item-card-name"
+      data-action-map='{"change":"invNameChanged","focusin":"invEditingOn","focusout":"invEditingOff"}'>
+    ${qtyBadge}
+    <button class="item-card-btn" data-action="showItemInfo" data-call='{"stop":true,"a":[{"closest":".item-card","q":".item-card-name","p":"value"}]}' title="Info">ℹ️</button>
+    <span class="wpn-badge item-tag" style="display:none">⚔️</span>
+    <span class="arm-badge item-tag" style="display:none">🛡️</span>
+    <span class="enh-badge" data-action="cycleEnhancement" data-call='{"stop":true,"a":[{"e":true}]}' style="display:none">+1</span>
+    ${CAMPAIGN_ID ? `<button class="item-card-btn" data-action="shareToTeam" data-call='{"stop":true,"a":[{"closest":".item-card","q":".item-card-name","p":"value"},{"n":${qty}}]}' title="Share to team">↗</button>` : ''}
+    <button class="item-card-btn" data-action="quickEquip" data-call='{"stop":true,"a":[{"closest":".item-card","q":".item-card-name","p":"value"},{"n":${qty}}]}' title="Equip">⬆️</button>
+    <button class="item-card-btn item-card-del" data-action="deleteInventoryItem" data-call='{"stop":true,"a":[{"closest":".item-card","q":".item-card-name","p":"value"}]}' title="Delete">✕</button>
+    <div class="item-detail"></div>`;
+}
+
 function renderEquipped() {
   const list = document.getElementById('equipped-list');
   const emptyEl = document.getElementById('equipped-empty');
@@ -22,32 +105,31 @@ function renderEquipped() {
     const isAttuned = ATTUNED_ITEMS.includes(item);
     let attuneHtml = '';
     if (needsAttune) {
-      if (isAttuned) {
-        attuneHtml = `<span class="item-attune-badge attuned" onclick="toggleAttune('${item.replace(/'/g, "\\'")}')" title="Attuned — click to break">◆</span>`;
-      } else {
-        attuneHtml = `<span class="item-attune-badge" onclick="toggleAttune('${item.replace(/'/g, "\\'")}')" title="Needs attunement — click to attune">◇</span>`;
-      }
+      attuneHtml = `<span class="item-attune-badge${isAttuned ? ' attuned' : ''}"`
+        + ' data-action="toggleAttune"'
+        + ` data-call='{"stop":true,"a":[{"closest":".equipped-card","d":"item-name"}]}'`
+        + ` title="${isAttuned ? 'Attuned — click to break' : 'Needs attunement — click to attune'}">${isAttuned ? '◆' : '◇'}</span>`;
     }
     const qtyBadge = eqQty > 1 ? `<span class="item-qty" style="cursor:default">${eqQty}</span>` : '';
     const enhBadge = isWeaponOrArmor(item)
-      ? `<span class="enh-badge" onclick="event.stopPropagation();cycleEnhancement(this)">+${enhancement}</span>`
+      ? `<span class="enh-badge" data-action="cycleEnhancement" data-call='{"stop":true,"a":[{"e":true}]}'>+${enhancement}</span>`
       : '';
     return `<div class="item-card equipped-card" draggable="true"
-      data-item-name="${item.replace(/"/g, '&quot;')}"
+      data-item-name="${invAttr(item)}"
       data-enhancement="${enhancement}"
-      ondragstart="handleDragStart(event, '${item.replace(/'/g, "\\'")}', 'equipped', ${eqQty})"
-      ondragend="handleDragEnd(event)">
+      data-action-map='${invAttrMap()}'
+      data-call-map='${invAttr(invDragCallMap('equipped', eqQty))}'>
       <span class="drag-handle" title="Drag to unequip">⋮⋮</span>
-      <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
-      <span class="item-card-name" style="cursor:default">${item}</span>
+      <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"e":true}]}' title="Expand">▶</button>
+      <span class="item-card-name" style="cursor:default">${invAttr(item)}</span>
       ${qtyBadge}
       ${attuneHtml}
       ${enhBadge}
       ${diceBadge}
       <span class="wpn-badge item-tag" style="display:none">⚔️</span>
       <span class="arm-badge item-tag" style="display:none">🛡️</span>
-      <button class="item-card-btn" onclick="quickUnequip('${item.replace(/'/g, "\\'")}', ${eqQty})" title="Unequip">⬇️</button>
-      <div class="item-detail" data-item-name="${item.replace(/"/g, '&quot;')}"></div>
+      <button class="item-card-btn" data-action="quickUnequip" data-call='{"stop":true,"a":[{"closest":".equipped-card","d":"item-name"},{"n":${eqQty}}]}' title="Unequip">⬇️</button>
+      <div class="item-detail" data-item-name="${invAttr(item)}"></div>
     </div>`;
   }).join('');
   // The badges above came from ATTUNED_ITEMS — redraw the slot row from the same
@@ -62,35 +144,43 @@ let _dragItem = null; // { name, source, qty }
 
 function handleDragStart(e, name, source, qty) {
   _dragItem = { name, source, qty };
+  if (!e || !e.dataTransfer) return;
   e.dataTransfer.effectAllowed = 'move';
   e.dataTransfer.setData('text/plain', name);
-  e.target.closest('.item-card')?.classList.add('dragging');
+  if (e.target && e.target.closest) e.target.closest('.item-card')?.classList.add('dragging');
 }
 
 function handleDragEnd(e) {
-  e.target.closest('.item-card')?.classList.remove('dragging');
+  if (e && e.target && e.target.closest) e.target.closest('.item-card')?.classList.remove('dragging');
   document.querySelectorAll('.drop-zone-active').forEach(el => el.classList.remove('drop-zone-active'));
   _dragItem = null;
 }
 
+// Delegated drop zones run on `document`, so `e.currentTarget` is the document
+// there, never the zone. The dispatcher calls handlers with the zone as `this`.
+function dragZone(e) {
+  return (this && this.classList) ? this : e.currentTarget;
+}
+
 function handleDragOver(e, zone) {
   e.preventDefault();
-  e.dataTransfer.dropEffect = 'move';
-  const card = e.currentTarget;
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+  const card = dragZone.call(this, e);
   if (!card.classList.contains('drop-zone-active')) {
     card.classList.add('drop-zone-active');
   }
 }
 
 function handleDragLeave(e) {
-  if (!e.currentTarget.contains(e.relatedTarget)) {
-    e.currentTarget.classList.remove('drop-zone-active');
+  const zone = dragZone.call(this, e);
+  if (!zone.contains(e.relatedTarget)) {
+    zone.classList.remove('drop-zone-active');
   }
 }
 
 async function handleDrop(e, targetZone) {
   e.preventDefault();
-  e.currentTarget.classList.remove('drop-zone-active');
+  dragZone.call(this, e).classList.remove('drop-zone-active');
   if (!_dragItem) return;
 
   const { name, source, qty } = _dragItem;
@@ -128,32 +218,13 @@ function addInventoryCard(name, qty, enhancement) {
   const emptyEl = document.getElementById('inv-empty');
   if (emptyEl) emptyEl.style.display = 'none';
 
-  const qtyBadge = qty > 1 ? `<span class="item-qty" onclick="event.stopPropagation();toggleItemExpand(this.closest('.item-card').querySelector('.item-expand-btn'))" title="Click to expand" style="cursor:pointer">${qty}</span>` : '';
-  const safeName = name.replace(/"/g, '&quot;');
-  const safeNameAttr = name.replace(/'/g, "\\'");
-
   const card = document.createElement('div');
   card.className = 'item-card';
   card.draggable = true;
-  card.setAttribute('data-item-name', safeName);
+  card.setAttribute('data-item-name', name || '');
   card.dataset.enhancement = String(enhancement || 0);
-  card.setAttribute('ondragstart', `handleDragStart(event, '${safeNameAttr}', 'inventory', ${qty})`);
-  card.setAttribute('ondragend', 'handleDragEnd(event)');
-  card.innerHTML = `<span class="drag-handle" title="Drag to equip">⋮⋮</span>
-    <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
-    <input type="text" value="${safeName}" class="item-card-name"
-      onchange="autoSaveInventory();tagWeapons()"
-      onfocus="this.closest('.item-card').classList.add('editing')"
-      onblur="this.closest('.item-card').classList.remove('editing')">
-    ${qtyBadge}
-    <button class="item-card-btn" onclick="event.stopPropagation();showItemInfo(this.closest('.item-card').querySelector('.item-card-name').value)" title="Info">ℹ️</button>
-    <span class="wpn-badge item-tag" style="display:none">⚔️</span>
-    <span class="arm-badge item-tag" style="display:none">🛡️</span>
-    <span class="enh-badge" onclick="event.stopPropagation();cycleEnhancement(this)" style="display:none">+1</span>
-    ${CAMPAIGN_ID ? `<button class="item-card-btn" onclick="shareToTeam(this.closest('.item-card').querySelector('.item-card-name').value, ${qty})" title="Share to team">↗</button>` : ''}
-    <button class="item-card-btn" onclick="quickEquip(this.closest('.item-card').querySelector('.item-card-name').value, ${qty})" title="Equip">⬆️</button>
-    <button class="item-card-btn item-card-del" onclick="deleteInventoryItem(this.closest('.item-card').querySelector('.item-card-name').value)" title="Delete">✕</button>
-    <div class="item-detail"></div>`;
+  invWireDrag(card, 'inventory', qty || 1);
+  card.innerHTML = invCardHTML({ value: name, qty: qty || 1 });
   list.appendChild(card);
 }
 
@@ -308,22 +379,8 @@ function addInventoryItem() {
   card.draggable = true;
   card.setAttribute('data-item-name', '');
   card.dataset.enhancement = '0';
-  card.setAttribute('ondragstart', "handleDragStart(event, this.querySelector('.item-card-name').value, 'inventory', 1)");
-  card.setAttribute('ondragend', 'handleDragEnd(event)');
-  card.innerHTML = `<span class="drag-handle" title="Drag to move">⋮⋮</span>
-    <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
-    <input type="text" placeholder="Item name" class="item-card-name"
-      onchange="autoSaveInventory();tagWeapons();this.closest('.item-card').setAttribute('data-item-name',this.value)"
-      onfocus="this.closest('.item-card').classList.add('editing')"
-      onblur="this.closest('.item-card').classList.remove('editing')">
-    <button class="item-card-btn" onclick="event.stopPropagation();showItemInfo(this.closest('.item-card').querySelector('.item-card-name').value)" title="Info">ℹ️</button>
-    <span class="wpn-badge item-tag" style="display:none">⚔️</span>
-    <span class="arm-badge item-tag" style="display:none">🛡️</span>
-    <span class="enh-badge" onclick="event.stopPropagation();cycleEnhancement(this)" style="display:none">+1</span>
-    <button class="item-card-btn" onclick="quickEquip(this.closest('.item-card').querySelector('.item-card-name').value, 1)" title="Equip">⬆️</button>
-    ${CAMPAIGN_ID ? `<button class="item-card-btn" onclick="shareToTeam(this.closest('.item-card').querySelector('.item-card-name').value, 1)" title="Share to team">↗</button>` : ''}
-    <button class="item-card-btn item-card-del" onclick="deleteInventoryItem(this.closest('.item-card').querySelector('.item-card-name').value)" title="Delete">✕</button>
-    <div class="item-detail"></div>`;
+  invWireDrag(card, 'inventory', 1);
+  card.innerHTML = invCardHTML({ placeholder: 'Item name', qty: 1 });
   list.appendChild(card);
   card.querySelector('.item-card-name').focus();
 }
@@ -379,14 +436,19 @@ function renderPickerResults(items) {
     results.innerHTML = '<div style="padding:1rem;color:var(--text-muted);text-align:center;font-size:0.85rem">No items found</div>';
     return;
   }
+  // The row owns the item name (data-item-name), so the pick / source handlers
+  // read it off the row instead of re-escaping the name into an inline call.
   results.innerHTML = items.map(item =>
-    `<div style="padding:0.25rem 0.6rem;cursor:pointer;border-bottom:1px solid var(--border);overflow-wrap:break-word;word-break:break-word">
+    `<div data-item-name="${invAttr(item.name)}"
+         data-action="selectPickerItem"
+         data-call='{"a":[{"closest":"[data-item-name]","d":"item-name"}]}'
+         style="padding:0.25rem 0.6rem;cursor:pointer;border-bottom:1px solid var(--border);overflow-wrap:break-word;word-break:break-word">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem">
-        <span style="flex:1;min-width:0;display:flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--text)" onclick="selectPickerItem('${item.name.replace(/'/g, "\\'")}')">${charPortraitTile(null, item.name, {size: 28, src: '/api/ref-image/item/' + encodeURIComponent(item.name) + '?size=56'})}<span style="min-width:0">${item.name}${item.source ? ` <span class="src-badge" onclick="event.stopPropagation();openSourceRef('${item.source.replace(/'/g, "\\'")}')" style="font-size:0.72rem;color:var(--text-muted);opacity:0.7;cursor:pointer" title="Click to open ${item.source}">📚 ${item.source}</span>` : ''}</span></span>
+        <span style="flex:1;min-width:0;display:flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--text)">${charPortraitTile(null, item.name, {size: 28, src: '/api/ref-image/item/' + encodeURIComponent(item.name) + '?size=56'})}<span style="min-width:0">${invAttr(item.name)}${item.source ? ` <span class="src-badge" data-action="openSourceRef" data-call='{"stop":true,"a":[{"d":"source"}]}' data-source="${invAttr(item.source)}" title="Click to open ${invAttr(item.source)}">📚 ${invAttr(item.source)}</span>` : ''}</span></span>
         <div style="display:flex;align-items:center;gap:0.3rem;flex-shrink:0">
-          <span style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap">${item.type}${item.rarity ? ' · '+item.rarity : ''}</span>
+          <span style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap">${invAttr(item.type)}${item.rarity ? ' · ' + invAttr(item.rarity) : ''}</span>
           ${item.concentration ? '<span style="font-size:0.68rem;font-weight:600;color:#f59e0b;background:rgba(245,158,11,0.12);padding:0.05rem 0.25rem;border-radius:3px">⟲</span>' : ''}
-          <span style="font-size:0.75rem;color:var(--accent);cursor:pointer;padding:0.15rem 0.4rem;border-radius:3px;user-select:none" onclick="event.stopPropagation();event.preventDefault();togglePickerRowDesc(this)" onmousedown="event.stopPropagation()" onmouseover="this.style.background='var(--accent2)'" onmouseout="this.style.background='transparent'">▾ info</span>
+          <span class="picker-info-btn" data-action="togglePickerRowDesc" data-call='{"stop":true,"prevent":true,"a":[{"e":true}]}'>▾ info</span>
         </div>
       </div>
       <div class="picker-row-desc" style="display:none;padding:0.25rem 0 0.2rem 0;font-size:0.7rem;color:var(--text-muted);line-height:1.4;border-top:1px solid var(--border);margin-top:0.2rem">${item.description || 'No description available.'}</div>
@@ -440,7 +502,8 @@ async function selectItem(name) {
         span.className = 'item-qty';
         span.style.cursor = 'pointer';
         span.title = 'Click to expand';
-        span.onclick = function(e) { e.stopPropagation(); toggleItemExpand(existing.querySelector('.item-expand-btn')); };
+        span.setAttribute('data-action', 'toggleItemExpand');
+        span.setAttribute('data-call', JSON.stringify({ stop: true, a: [{ closest: '.item-card', q: '.item-expand-btn' }] }));
         span.textContent = '2';
         const btn = existing.querySelector('.item-card-btn');
         if (btn) existing.insertBefore(span, btn);
@@ -451,26 +514,12 @@ async function selectItem(name) {
       card.className = 'item-card';
       card.draggable = true;
       card.setAttribute('data-item-name', name);
-      card.setAttribute('ondragstart', `handleDragStart(event, '${name.replace(/'/g, "\\'")}', 'inventory', 1)`);
-      card.setAttribute('ondragend', 'handleDragEnd(event)');
-      const escapedName = name.replace(/"/g, '&quot;');
-      const escapedQuote = name.replace(/'/g, "\\'");
-      card.innerHTML = `<span class="drag-handle" title="Drag to move">⋮⋮</span>
-        <input type="text" value="${escapedName}" class="item-card-name"
-          onchange="autoSaveInventory();tagWeapons()"
-          onfocus="this.closest('.item-card').classList.add('editing')"
-          onblur="this.closest('.item-card').classList.remove('editing')">
-        <button class="item-card-btn" onclick="event.stopPropagation();showItemInfo('${escapedQuote}')" title="Info">ℹ️</button>
-        <span class="wpn-badge item-tag" style="display:none">⚔️</span>
-        <span class="arm-badge item-tag" style="display:none">🛡️</span>
-        ${CAMPAIGN_ID ? `<button class="item-card-btn" onclick="shareToTeam('${escapedQuote}', 1)" title="Share to team">↗</button>` : ''}
-        <button class="item-card-btn" onclick="quickEquip(this.closest('.item-card').querySelector('.item-card-name').value, 1)" title="Equip">⬆️</button>
-        <button class="item-card-btn item-card-del" onclick="deleteInventoryItem('${escapedQuote}')" title="Delete">✕</button>
-        <div class="item-detail"></div>`;
+      card.dataset.enhancement = '0';
+      invWireDrag(card, 'inventory', 1);
+      card.innerHTML = invCardHTML({ value: name, qty: 1 });
       list.appendChild(card);
       console.log('selectItem: card appended');
     }
-    toggleItemSearch();
     await saveInventory();
   } catch(e) {
     console.error('selectItem error:', e);
@@ -478,4 +527,3 @@ async function selectItem(name) {
     _selectingItem = false;
   }
 }
-

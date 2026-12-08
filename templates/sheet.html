@@ -2062,9 +2062,8 @@
     <div class="tab-content" id="tab-inventory">
       <!-- EQUIPMENT CARD (drop zone for unequip + team claims) -->
       <div class="card drop-zone" id="inv-card"
-           data-action="handleDragOver" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;inventory&quot;}]}'
-           data-action="handleDragLeave" data-call='{&quot;a&quot;:[{&quot;v&quot;:true}]}'
-           data-action="handleDrop" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;inventory&quot;}]}'>
+           data-action-map='{&quot;dragover&quot;:&quot;handleDragOver&quot;,&quot;dragleave&quot;:&quot;handleDragLeave&quot;,&quot;drop&quot;:&quot;handleDrop&quot;}'
+           data-call-map='{&quot;dragover&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;inventory&quot;}]},&quot;dragleave&quot;:{&quot;a&quot;:[{&quot;v&quot;:true}]},&quot;drop&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;inventory&quot;}]}}'>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
           <h3 style="margin:0">🎒 Inventory</h3>
           <div style="display:flex;align-items:center;gap:0.5rem">
@@ -2084,8 +2083,8 @@
           <div class="item-card" draggable="true"
                data-item-name="{{ item_name }}"
                data-enhancement="{{ item_enh }}"
-               data-action="handleDragStart" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;d&quot;:&quot;item-name&quot;},{&quot;s&quot;:&quot;inventory&quot;},{&quot;n&quot;:{{ item_qty }}}]}'
-               data-action="handleDragEnd" data-call='{&quot;a&quot;:[{&quot;v&quot;:true}]}'>
+               data-action-map='{&quot;dragstart&quot;:&quot;handleDragStart&quot;,&quot;dragend&quot;:&quot;handleDragEnd&quot;}'
+               data-call-map='{&quot;dragstart&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;d&quot;:&quot;item-name&quot;},{&quot;s&quot;:&quot;inventory&quot;},{&quot;n&quot;:{{ item_qty }}}]},&quot;dragend&quot;:{&quot;a&quot;:[{&quot;v&quot;:true}]}}'>
             <span class="drag-handle" title="Drag to move">⋮⋮</span>
             {{ char_portrait(0, item_name, 1, 28, src_override='/api/ref-image/item/' ~ (item_name|urlencode) ~ '?size=56') }}
             <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{&quot;stop&quot;:true,&quot;a&quot;:[{&quot;e&quot;:true}]}' title="Expand">▶</button>
@@ -2115,9 +2114,8 @@
 
       <!-- EQUIPPED CARD (drop zone for equipping) -->
       <div class="card drop-zone" id="equipped-card" style="margin-top:0.75rem"
-           data-action="handleDragOver" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;equipped&quot;}]}'
-           data-action="handleDragLeave" data-call='{&quot;a&quot;:[{&quot;v&quot;:true}]}'
-           data-action="handleDrop" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;equipped&quot;}]}'>
+           data-action-map='{&quot;dragover&quot;:&quot;handleDragOver&quot;,&quot;dragleave&quot;:&quot;handleDragLeave&quot;,&quot;drop&quot;:&quot;handleDrop&quot;}'
+           data-call-map='{&quot;dragover&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;equipped&quot;}]},&quot;dragleave&quot;:{&quot;a&quot;:[{&quot;v&quot;:true}]},&quot;drop&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;equipped&quot;}]}}'>
         <h3 style="margin:0 0 0.5rem 0">⬆️ Equipped</h3>
         <div id="equipped-list" style="display:flex;flex-wrap:wrap;gap:0.35rem;min-height:2.5rem;align-items:flex-start">
           {% if character.equipped %}
@@ -2128,8 +2126,8 @@
           <div class="item-card equipped-card" draggable="true"
                data-item-name="{{ eq_name }}"
                data-enhancement="{{ eq_enh }}"
-               data-action="handleDragStart" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;d&quot;:&quot;item-name&quot;},{&quot;s&quot;:&quot;equipped&quot;},{&quot;n&quot;:{{ eq_qty }}}]}'
-               data-action="handleDragEnd" data-call='{&quot;a&quot;:[{&quot;v&quot;:true}]}'>
+               data-action-map='{&quot;dragstart&quot;:&quot;handleDragStart&quot;,&quot;dragend&quot;:&quot;handleDragEnd&quot;}'
+               data-call-map='{&quot;dragstart&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;d&quot;:&quot;item-name&quot;},{&quot;s&quot;:&quot;equipped&quot;},{&quot;n&quot;:{{ eq_qty }}}]},&quot;dragend&quot;:{&quot;a&quot;:[{&quot;v&quot;:true}]}}'>
             <span class="drag-handle" title="Drag to unequip">⋮⋮</span>
             {{ char_portrait(0, eq_name, 1, 28, src_override='/api/ref-image/item/' ~ (eq_name|urlencode) ~ '?size=56') }}
             <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{&quot;stop&quot;:true,&quot;a&quot;:[{&quot;e&quot;:true}]}' title="Expand">▶</button>
@@ -2214,9 +2212,8 @@
       {% if campaign_info %}
       <!-- TEAM ITEMS CARD (drop zone for sharing) -->
       <div class="card drop-zone" id="team-card" style="margin-top:0.75rem"
-           data-action="handleDragOver" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;team&quot;}]}'
-           data-action="handleDragLeave" data-call='{&quot;a&quot;:[{&quot;v&quot;:true}]}'
-           data-action="handleDrop" data-call='{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;team&quot;}]}'>
+           data-action-map='{&quot;dragover&quot;:&quot;handleDragOver&quot;,&quot;dragleave&quot;:&quot;handleDragLeave&quot;,&quot;drop&quot;:&quot;handleDrop&quot;}'
+           data-call-map='{&quot;dragover&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;team&quot;}]},&quot;dragleave&quot;:{&quot;a&quot;:[{&quot;v&quot;:true}]},&quot;drop&quot;:{&quot;a&quot;:[{&quot;v&quot;:true},{&quot;s&quot;:&quot;team&quot;}]}}'>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
           <h3 style="margin:0">📦 Team <span style="font-size:0.72rem;color:var(--text-muted);font-weight:400">{{ campaign_info.name }}</span></h3>
           <button class="btn btn-outline btn-sm" data-action="loadTeamItems">🔄</button>

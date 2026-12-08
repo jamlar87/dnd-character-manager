@@ -394,6 +394,9 @@
 .dm-preview .portrait-placeholder { cursor: default !important; }
 .src-badge { font-size:0.72rem; color: var(--text-muted); opacity: 0.7; white-space: nowrap; cursor: pointer; }
 .src-badge:hover { opacity: 1; color: var(--accent); text-decoration: underline; }
+/* Picker row "▾ info" toggle (was inline style swaps on mouseover/mouseout) */
+.picker-info-btn { font-size:0.75rem; color: var(--accent); cursor: pointer; padding:0.15rem 0.4rem; border-radius:3px; user-select:none; background: transparent; }
+.picker-info-btn:hover { background: var(--accent2); }
 /* Modal overlay for popouts (summon add, etc.) */
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; overflow-y: auto; }
 .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }

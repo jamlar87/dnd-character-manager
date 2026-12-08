@@ -36,8 +36,9 @@ _HANDLER_ATTR = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
 _HANDLER_IN_JS = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
                             r"mouseover|mouseout|focus|blur|load|error)\s*=\\?[\"']")
 
-# Measured Dec 2026: 298 across 32 files. Lower this as files migrate.
-_JS_BUDGET = 298
+# Measured Dec 2026: 298 across 32 files, 262 after sheet/inventory-ui.js.
+# Lower this as files migrate.
+_JS_BUDGET = 262
 
 
 def _template_hits():
@@ -85,3 +86,38 @@ def test_portrait_tiles_are_fully_delegated():
     assert "window.__cpTileWiring" in js
     assert "'error'" in js and ", true)" in js, "capture-phase error wiring is gone"
     assert "data-full" in js
+
+
+_TAG = re.compile(r"<[a-zA-Z][^>]*>", re.S)
+
+
+def test_no_element_carries_two_data_action_attributes():
+    """HTML keeps only the first of duplicated attributes, so a second
+    data-action silently never runs.
+
+    This bit the drop zones: each carried data-action for dragover, dragleave
+    and drop. The parser kept `handleDragOver` and dropped the other two, so
+    drop never fired and dragleave never cleared the highlight. Use
+    data-action-map / data-call-map (see static/ui/events.js) when one element
+    answers several event types.
+    """
+    offenders = []
+    for path in sorted((ROOT / "templates").rglob("*.html")):
+        text = path.read_text(errors="replace")
+        for match in _TAG.finditer(text):
+            tag = match.group(0)
+            # A single tag spanning a Jinja if/else legitimately holds one
+            # data-action per branch — only one renders.
+            if "{% if" in tag or "{%- if" in tag:
+                continue
+            for attr in ("data-action", "data-call"):
+                count = len(re.findall(r"\b" + attr + r"\s*=", tag))
+                if count > 1:
+                    line = text.count("\n", 0, match.start()) + 1
+                    offenders.append(f"{path.name}:{line} {attr} x{count}")
+    assert not offenders, (
+        "duplicate data-action/data-call on one element; the parser keeps only "
+        "the first, so the rest never run — use data-action-map/data-call-map: "
+        + "; ".join(offenders)
+    )
+
