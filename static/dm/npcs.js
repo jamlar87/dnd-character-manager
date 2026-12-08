@@ -26,9 +26,10 @@ function showNpcInfo(id, name) {
       <div class="ps-stat"><div class="ps-lbl">XP</div><div class="ps-val">${c.xp_reward || 0}</div></div>
     </div>
     <div style="margin-top:1rem;text-align:right">
-      <button class="btn btn-primary btn-sm" onclick="openNpcBuilder(${id}, ${JSON.stringify(c).replace(/"/g, '&quot;')})" title="Create a fully playable character from this NPC" style="margin-right:0.5rem">🛠️ Fully Build</button>
-      <button class="btn btn-outline btn-sm" onclick="closeModal('npcModal')">Close</button>
+      <button class="btn btn-primary btn-sm" data-action="npcInfoBuild" data-npc-id="${Number(id)}" title="Create a fully playable character from this NPC" style="margin-right:0.5rem">🛠️ Fully Build</button>
+      <button class="btn btn-outline btn-sm" data-action="closeModal" data-call='{"a":[{"s":"npcModal"}]}'>Close</button>
     </div>`;
+  window.__npcInfoData = c;
   document.getElementById('npcEditor').innerHTML = html;
 }
 
@@ -132,13 +133,32 @@ function renderNpcBuilder(result) {
 
   // Action buttons
   html += `<div style="display:flex;gap:0.5rem;margin-top:1rem;justify-content:flex-end">
-    <button class="btn btn-primary" onclick="submitNpcBuild(${JSON.stringify(cd).replace(/"/g, '&quot;')}, ${JSON.stringify(gaps.map((g,i) => ({field: g.field, index: i}))).replace(/"/g, '&quot;')})">
+    <button class="btn btn-primary" data-action="npcBuildSubmit">
       🚀 Create Character
     </button>
-    <button class="btn btn-outline" onclick="closeModal('npcModal')">Cancel</button>
+    <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"npcModal"}]}'>Cancel</button>
   </div>`;
 
+  window.__npcBuildData = {cd: cd, gapDefs: gaps.map((g, i) => ({field: g.field, index: i}))};
   document.getElementById('npcEditor').innerHTML = html;
+}
+
+function npcInfoBuild(el) {
+  openNpcBuilder(Number(el.dataset.npcId), window.__npcInfoData);
+}
+
+function npcBuildSubmit() {
+  const b = window.__npcBuildData;
+  if (b && b.cd) submitNpcBuild(b.cd, b.gapDefs);
+}
+
+function saveNpcSubmit(el, ev) {
+  const raw = el.dataset.npcId || '';
+  return saveNpc(ev, raw ? Number(raw) : null);
+}
+
+function generateAiNpcSubmit(el, ev) {
+  return generateAiNpc(ev);
 }
 
 async function submitNpcBuild(charData, gapDefs) {
@@ -184,8 +204,8 @@ async function submitNpcBuild(charData, gapDefs) {
         <p><strong>${result.name}</strong> (ID: ${result.id})</p>
         <p style="font-size:0.8rem;color:var(--text-muted)">You can now view and edit this character from the main character list.</p>
         <div style="margin-top:1rem">
-          <button class="btn btn-primary" onclick="window.open('/sheet/${result.id}','_blank')">📄 Open Sheet</button>
-          <button class="btn btn-outline" onclick="closeModal('npcModal')">Close</button>
+          <a class="btn btn-primary" href="/sheet/${Number(result.id)}" target="_blank" rel="noopener">📄 Open Sheet</a>
+          <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"npcModal"}]}'>Close</button>
         </div>
       </div>`;
     } else {
@@ -218,16 +238,16 @@ async function showNpcEditor(id) {
   const roles = ['NPC','Guard','Merchant','Artisan','Noble','Cultist','Bandit','Assassin','Spy','Prisoner','Guardian','Villain','Lieutenant','Boss','Minion'];
 
   let html = `<h2 style="margin:0 0 1rem 0">${id ? '✏️ Edit' : '➕ Create'} NPC</h2>
-    <form id="npcForm" onsubmit="return saveNpc(event, ${id || 'null'})">
+    <form id="npcForm" data-action="saveNpcSubmit" data-npc-id="${id || ''}">
       <div style="display:flex;gap:0.9rem;align-items:center;margin-bottom:0.9rem;flex-wrap:wrap">
         <div id="npcPortraitPreview">${charPortraitTile(id || null, npc.name || '?', {size: 64, kind: 'npc', hasPortrait: npc.has_portrait})}</div>
         <div style="display:flex;flex-direction:column;gap:0.35rem">
           <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
             🖼️ ${npc.has_portrait ? 'Replace portrait' : 'Add portrait'}
-            <input type="file" id="npcPortraitFile" accept="image/*" style="display:none" onchange="npcPortraitPicked(this)">
+            <input type="file" id="npcPortraitFile" accept="image/*" style="display:none" data-action="npcPortraitPicked">
           </label>
-          <button type="button" class="btn btn-outline btn-sm" id="npcPortraitGenBtn" onclick="npcPortraitGenerate()">🎨 Generate</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="npcPortraitClear()">✕ Remove</button>
+          <button type="button" class="btn btn-outline btn-sm" id="npcPortraitGenBtn" data-action="npcPortraitGenerate">🎨 Generate</button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="npcPortraitClear">✕ Remove</button>
           <span style="font-size:0.7rem;color:var(--text-muted)">Resized to 1024px on save</span>
         </div>
         <input type="hidden" name="portrait_url" id="npcPortraitValue" value="${npc.portrait_url || ''}">
@@ -271,7 +291,7 @@ async function showNpcEditor(id) {
       <div class="form-group"><label>Notes</label><textarea name="notes" rows="3" style="width:100%;padding:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text)">${npc.notes || ''}</textarea></div>
       <div style="display:flex;gap:0.5rem;margin-top:1rem">
         <button type="submit" class="btn btn-primary">Save NPC</button>
-        <button type="button" class="btn btn-outline" onclick="closeModal('npcModal')">Cancel</button>
+        <button type="button" class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"npcModal"}]}'>Cancel</button>
       </div>
     </form>`;
   document.getElementById('npcEditor').innerHTML = html;
@@ -408,7 +428,7 @@ function showAiNpcWizard() {
 
   let html = `<h2 style="margin:0 0 1rem 0">🤖 AI Build NPC</h2>
     <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem">AI generates name, personality, backstory + full PHB-grounded build.</p>
-    <form id="aiNpcForm" onsubmit="return generateAiNpc(event)">
+    <form id="aiNpcForm" data-action="generateAiNpcSubmit">
       <div class="form-row">
         <div class="form-group"><label>Race</label><select name="race">${races.map(r => `<option value="${r}">${r}</option>`).join('')}</select></div>
         <div class="form-group"><label>Class</label><select name="class_name">${classes.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>
@@ -419,7 +439,7 @@ function showAiNpcWizard() {
       </div>
       <div class="form-row">
         <div class="form-group"><label>Target CR (optional — auto-sets level)</label>
-          <select name="target_cr" onchange="handleNpcCrChange(this)">
+          <select name="target_cr" data-action="handleNpcCrChange">
             <option value="">— Use manual level —</option>
             <option value="0">0</option>
             <option value="1/8">1/8</option>
@@ -458,7 +478,7 @@ function showAiNpcWizard() {
       <div class="form-group"><label>Personality hint (optional)</label><input name="personality_hint" placeholder="e.g. sinister, greedy, wise"></div>
       <div style="display:flex;gap:0.5rem;margin-top:1rem">
         <button type="submit" class="btn btn-primary">🤖 Generate NPC</button>
-        <button type="button" class="btn btn-outline" onclick="closeModal('npcModal')">Cancel</button>
+        <button type="button" class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"npcModal"}]}'>Cancel</button>
       </div>
     </form>`;
   document.getElementById('npcEditor').innerHTML = html;
