@@ -15,17 +15,17 @@ function buildSkills() {
     const selectable = inClass || unlocked;
     let cls = 'option-card';
     let icon = '';
-    let onclick;
+    let actionAttrs;
     if (selectable) {
       cls = 'option-card';
       icon = unlocked && !inClass ? ' 🔓' : '';
-      onclick = `onclick="toggleSkill('${s}')"`;
+      actionAttrs = `data-action="toggleSkill" data-skill="${s}" data-call='{"a":[{"d":"skill"}]}'`;
     } else {
       cls = 'option-card locked';
       icon = ' 🔒';
-      onclick = `onclick="unlockSkill('${s}')"`;
+      actionAttrs = `data-action="unlockSkill" data-skill="${s}" data-call='{"a":[{"d":"skill"}]}'`;
     }
-    return `<div class="${cls}" ${onclick}><div class="name">${s}${icon}</div><div class="detail">${SKILL_ABILITIES[s].slice(0,3).toUpperCase()}</div></div>`;
+    return `<div class="${cls}" ${actionAttrs}><div class="name">${s}${icon}</div><div class="detail">${SKILL_ABILITIES[s].slice(0,3).toUpperCase()}</div></div>`;
   }).join('');
 
   // Re-highlight previously selected skills
@@ -82,7 +82,7 @@ let _bgToken = 0;
 function _bgSourceBadge(bg) {
   const src = BACKGROUND_SOURCES[bg] || '';
   if (!src) return '';
-  return `<span class="src-badge" onclick="event.stopPropagation();openSourceRef(this.dataset.src)" data-src="${src.replace(/"/g, '&quot;')}" title="Click to open ${src}">📚 ${src}</span>`;
+  return `<span class="src-badge" data-action="openSourceRef" data-call='{"stop":1,"a":[{"d":"src"}]}' data-src="${src.replace(/"/g, '&quot;')}" title="Click to open ${src}">📚 ${src}</span>`;
 }
 
 function _bgShell(bg, body) {

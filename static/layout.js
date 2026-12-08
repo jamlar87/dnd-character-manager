@@ -91,7 +91,7 @@ async function searchManuals(summarize = false) {
       let html = internal + '<div style="padding:0.75rem;font-size:0.8rem;line-height:1.6;color:var(--text)">';
       html += '<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem">';
       html += '<span style="font-size:0.7rem;color:var(--text-muted)">🤖 AI Summary · ' + data.results.length + ' sources across manuals</span>';
-      html += '<button onclick="downloadAiSummaryPdf(_lastAiSummaryData)" style="margin-left:auto;padding:0.2rem 0.5rem;font-size:0.7rem;background:var(--accent2);color:var(--accent);border:1px solid var(--accent);border-radius:4px;cursor:pointer;white-space:nowrap" title="Download AI Summary as PDF" class="ai-pdf-btn">📄 PDF</button>';
+      html += '<button data-action="downloadAiSummaryFromCache" style="margin-left:auto;padding:0.2rem 0.5rem;font-size:0.7rem;background:var(--accent2);color:var(--accent);border:1px solid var(--accent);border-radius:4px;cursor:pointer;white-space:nowrap" title="Download AI Summary as PDF" class="ai-pdf-btn">📄 PDF</button>';
       html += '</div>';
       html += '<div style="white-space:pre-wrap">' + escapeHtml(data.summary) + '</div>';
       html += '<hr style="border-color:var(--border);margin:0.5rem 0">';
@@ -99,7 +99,7 @@ async function searchManuals(summarize = false) {
       for (const r of data.results) {
         if (r.page) {
           const pdfUrl = '/api/reference/open/' + encodeURIComponent(r.book) + '#page=' + r.page;
-          html += '<div style="font-size:0.75rem;padding:0.25rem 0.4rem;border-bottom:1px solid var(--border);cursor:pointer" onclick="window.open(\'' + pdfUrl + '\',\'_blank\')" onmouseover="this.style.background=\'var(--accent2)\'" onmouseout="this.style.background=\'\'">📖 <strong>' + r.book + '</strong> p.' + r.page + ' — ' + escapeHtml(r.snippet).substring(0,150) + '...</div>';
+          html += '<div style="font-size:0.75rem;padding:0.25rem 0.4rem;border-bottom:1px solid var(--border);cursor:pointer" class="es-src-row" data-action="openPdfUrl" data-url="' + pdfUrl + '" data-call=\'{"a":[{"d":"url"}]}\'>📖 <strong>' + r.book + '</strong> p.' + r.page + ' — ' + escapeHtml(r.snippet).substring(0,150) + '...</div>';
         } else {
           html += '<div style="font-size:0.75rem;padding:0.25rem 0.4rem;border-bottom:1px solid var(--border)">📄 <strong>' + r.book + '</strong> — ' + escapeHtml(r.snippet).substring(0,150) + '...</div>';
         }
@@ -112,7 +112,7 @@ async function searchManuals(summarize = false) {
       for (const r of data.results) {
         if (r.page) {
           const pdfUrl = '/api/reference/open/' + encodeURIComponent(r.book) + '#page=' + r.page;
-          html += '<div style="padding:0.4rem 0.5rem;border-bottom:1px solid var(--border);cursor:pointer" onclick="window.open(\'' + pdfUrl + '\',\'_blank\')" onmouseover="this.style.background=\'var(--accent2)\'" onmouseout="this.style.background=\'\'">';
+          html += '<div style="padding:0.4rem 0.5rem;border-bottom:1px solid var(--border);cursor:pointer" class="es-src-row" data-action="openPdfUrl" data-url="' + pdfUrl + '" data-call=\'{"a":[{"d":"url"}]}\'>';
           html += '<div style="font-size:0.7rem;color:var(--accent);margin-bottom:0.15rem">📖 <strong>' + r.book + '</strong> p.' + r.page + ' ↗</div>';
           html += '<div style="font-size:0.75rem;color:var(--text);line-height:1.4">' + highlightMatch(escapeHtml(r.snippet), query) + '</div>';
           html += '</div>';
@@ -132,6 +132,14 @@ async function searchManuals(summarize = false) {
   } catch(e) {
     resultsDiv.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--danger)">Search failed: ' + e.message + '</div>';
   }
+}
+
+function downloadAiSummaryFromCache() {
+  downloadAiSummaryPdf(_lastAiSummaryData);
+}
+
+function openPdfUrl(url) {
+  if (url) window.open(url, '_blank', 'noopener');
 }
 
 async function downloadAiSummaryPdf(data) {

@@ -153,8 +153,8 @@ async function generateAiEncounter(event) {
 
     // Save button
     html += `<div style="margin-top:1rem;display:flex;gap:0.5rem">
-      <button class="btn btn-primary" onclick="saveAiEncounterFromResult()">💾 Save as Encounter</button>
-      <button class="btn btn-outline" onclick="closeModal('aiEncounterModal')">Close</button>
+      <button class="btn btn-primary" data-action="saveAiEncounterFromResult">💾 Save as Encounter</button>
+      <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"v":"aiEncounterModal"}]}'>Close</button>
     </div></div>`;
 
     resultDiv.innerHTML = html;

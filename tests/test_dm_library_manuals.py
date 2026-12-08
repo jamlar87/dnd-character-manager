@@ -62,7 +62,10 @@ class TestTheManualTreeRidesInTheAsset:
     def test_the_renderer_keeps_toggle_collapse_hooked_up(self):
         js = read_js("dm_tools.js")
         assert "function renderManualGroups(" in js
-        assert 'onclick="toggleCollapse(this)"' in js
+        # Delegated, not inline: CSP blocks onclick="", so the header carries a data-action
+        # token and ui/events.js dispatches it to the global toggleCollapse().
+        assert 'data-action="toggleCollapse"' in js
+        assert 'onclick="toggleCollapse(this)"' not in js
         assert 'class="collapse-arrow"' in js and 'class="collapse-body"' in js
         # and it must run while the page initialises, before the source filters mount
         assert js.index("renderManualGroups();") < js.index("SourceFilter.init(el,")

@@ -39,9 +39,13 @@ _HANDLER_IN_JS = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
 # Measured Dec 2026: 298 across 32 files, 262 after sheet/inventory-ui.js,
 # 246 after sheet/status.js, 220 after sheet/levelup.js, 197 after
 # sheet/features.js, 187 after the sheet/edit.js pickers, 159 after the sheet
-# sub-modules, 147 after vtt.js, 124 after dm/loot.js + dm/combat.js.
-# Lower this as files migrate.
-_JS_BUDGET = 17
+# sub-modules, 147 after vtt.js, 124 after dm/loot.js + dm/combat.js, 96, 83,
+# 70, 59, 50, 45, 36, 28, 17 and finally 2 as the dm/ and create/ modules moved
+# to data-action tokens.
+# The last 2 are prose, not code: an explanatory comment in dm/combat.js and one
+# in dm_tools.js that quote the old `onclick="…"` form. Zero live handlers.
+# Lower this as files migrate — nothing should ever need to raise it.
+_JS_BUDGET = 2
 
 
 def _template_hits():

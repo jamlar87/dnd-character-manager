@@ -124,9 +124,9 @@ function filterCreateSpells() {
     let rangeText = s.range || 'Self';
     let durText = s.duration || 'Instantaneous';
     return `<div style="border-bottom:1px solid var(--border);${bg}">
-      <div onclick="const b=document.getElementById('${uid}');b.style.display=b.style.display==='none'?'block':'none'" 
+      <div data-action="toggleSpellSection" data-uid="${uid}" data-call='{"a":[{"d":"uid"}]}' 
         style="padding:0.35rem 0.5rem;cursor:pointer;font-size:0.82rem;display:flex;align-items:center;gap:0.3rem;flex-wrap:wrap">
-        <span style="font-size:0.8rem;width:1.2em;text-align:center;flex-shrink:0" onclick="event.stopPropagation();toggleCreateSpell('${s.name.replace(/'/g,"\\'")}',${s.level})">${isSel?'✅':'☐'}</span>
+        <span style="font-size:0.8rem;width:1.2em;text-align:center;flex-shrink:0" data-action="toggleCreateSpell" data-spell-name="${s.name.replace(/"/g,'&quot;')}" data-level="${s.level}" data-call='{"stop":1,"a":[{"d":"spell-name"},{"d":"level","int":true}]}'>${isSel?'✅':'☐'}</span>
         <strong style="flex:1 1 auto;min-width:8ch;overflow-wrap:break-word;word-break:break-word">${s.name}</strong>
         ${lvlBadge}
         ${diceBadge}
@@ -152,6 +152,11 @@ function filterCreateSpells() {
   }
   
   document.getElementById('sp-pick-count').textContent = `${selected.length}/${total} selected`;
+}
+
+function toggleSpellSection(uid) {
+  const body = document.getElementById(uid);
+  if (body) body.style.display = body.style.display === 'none' ? 'block' : 'none';
 }
 
 function toggleCreateSpell(name, level) {
@@ -202,7 +207,7 @@ function renderCreateSelected() {
     }
     return `<div style="display:flex;align-items:center;gap:0.25rem;padding:0.2rem 0.4rem;background:rgba(99,102,241,0.12);border:1px solid var(--accent2);border-radius:4px;font-size:0.78rem">
       <strong>${s.name}</strong> ${diceBadge} ${lvlBadge} ${srcBadge}
-      <button onclick="event.stopPropagation();toggleCreateSpell('${s.name.replace(/'/g,"\\'")}',${s.level})"
+      <button data-action="toggleCreateSpell" data-spell-name="${s.name.replace(/"/g,'&quot;')}" data-level="${s.level}" data-call='{"stop":1,"a":[{"d":"spell-name"},{"d":"level","int":true}]}'
         style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.7rem;padding:0;line-height:1">✕</button>
     </div>`;
   }).join('');
@@ -244,7 +249,7 @@ function renderBonusPickerOptions(options, max) {
     const isSel = selected.includes(opt);
     const atMax = selected.length >= max && !isSel;
     return `<label style="display:inline-block;padding:0.3rem 0.6rem;background:${isSel ? 'var(--accent2)' : 'var(--bg)'};border:1px solid var(--border);border-radius:4px;font-size:0.82rem;cursor:${atMax ? 'not-allowed' : 'pointer'};opacity:${atMax ? '0.5' : '1'}"
-      onclick="event.preventDefault();toggleCreateBonus(this,${max})" data-opt="${opt}">
+      data-action="toggleCreateBonus" data-max="${max}" data-call='{"prevent":1,"a":[{"e":1},{"d":"max","int":true}]}' data-opt="${opt}">
       ${isSel ? '✅ ' : ''}${opt}
     </label>`;
   }).join('');

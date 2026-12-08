@@ -209,11 +209,29 @@ async function togglePrepared(spellId, checkbox) {
   // checkbox can be an <input type=checkbox> or a <button> with data-checked
   const wasChecked = checkbox.tagName === 'BUTTON' ? checkbox.dataset.checked === 'true' : checkbox.checked;
   const prepared = !wasChecked;  // toggle
-  const r = await fetch('/api/character/' + CHAR_ID + '/toggle-prepared', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ id: spellId, prepared: prepared })
-  });
-  if (!r.ok) return;
+  // Uses the shared api() helper (static/ui/api.js): it sets the CSRF header the
+  // middleware requires, JSON-encodes the body, and throws with the server's
+  // message instead of leaving a silent no-op on a non-2xx response.
+  try {
+    if (window.api) {
+      await window.api('/api/character/' + CHAR_ID + '/toggle-prepared',
+                       { method: 'POST', body: { id: spellId, prepared: prepared } });
+    } else {
+      const csrf = (document.cookie.split('; ').find(c => c.startsWith('csrf_token=')) || '').split('=')[1] || '';
+      const r = await fetch('/api/character/' + CHAR_ID + '/toggle-prepared', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': decodeURIComponent(csrf) },
+        body: JSON.stringify({ id: spellId, prepared: prepared })
+      });
+      if (!r.ok) {
+        console.error('toggle-prepared failed', r.status, await r.text().catch(() => ''));
+        return;
+      }
+    }
+  } catch (err) {
+    console.error('toggle-prepared failed', err && err.message ? err.message : err);
+    return;
+  }
   
   // Update the button state if it's a button
   if (checkbox.tagName === 'BUTTON') {
@@ -287,7 +305,7 @@ async function togglePrepared(spellId, checkbox) {
         (schoolBadge ? ' ' + schoolBadge.outerHTML : '') +
         (concBadge ? ' ' + concBadge.outerHTML : '') +
         '<button class=\"btn btn-outline btn-sm\" style=\"font-size:0.72rem;padding:0.1rem 0.3rem;line-height:1;color:var(--danger)\" ' +
-        'onclick=\"event.stopPropagation();togglePrepared(' + spellId + ', this)\" data-checked=\"true\" title=\"Unprepare\">✕</button>';
+        'data-action=\"togglePrepared\" data-call=\'{\"stop\":1,\"a\":[{\"v\":' + spellId + '},{\"e\":1}]}\' data-checked=\"true\" title=\"Unprepare\">✕</button>';
       prepList.appendChild(chip);
     } else {
       // Remove the chip

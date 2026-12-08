@@ -282,7 +282,7 @@ async function _generatePortraitNow() {
       loading.innerHTML = '<div style="font-size:0.75rem;color:var(--text-muted);text-align:center;line-height:1.4">'
         + '<span>⚠️ Portrait not generated</span><br>'
         + '<span style="font-size:0.65rem">' + why + '</span>'
-        + '<br><button onclick="generatePortrait()" style="margin-top:6px;padding:2px 10px;font-size:0.7rem;cursor:pointer;background:var(--accent);color:#fff;border:none;border-radius:4px">🔄 Retry</button>'
+        + '<br><button data-action="generatePortrait" style="margin-top:6px;padding:2px 10px;font-size:0.7rem;cursor:pointer;background:var(--accent);color:#fff;border:none;border-radius:4px">🔄 Retry</button>'
         + '<br><span style="font-size:0.65rem">You can also add a portrait any time from the character sheet.</span>'
         + '</div>';
     }

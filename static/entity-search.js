@@ -10,6 +10,10 @@
  * Self-contained: injects its own CSS + modal markup, so it works on every page
  * (the DM tools' item/monster modals live in dm_tools.js and are DM-page only).
  */
+/* error handlers cannot be inlined under CSP; the delegated token above calls this. */
+function hideBrokenArt(el) { if (el) el.style.visibility = 'hidden'; }
+window.hideBrokenArt = hideBrokenArt;
+
 window.EntitySearch = (function () {
   'use strict';
 
@@ -106,7 +110,7 @@ window.EntitySearch = (function () {
     return '<img class="es-art" loading="lazy" decoding="async" alt="" ' +
       'style="width:22px;height:22px;border-radius:4px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);background:var(--bg)" ' +
       'src="/api/ref-image/' + k + '/' + encodeURIComponent(row.name) + '?size=48" ' +
-      "onerror=\"this.style.visibility='hidden'\">";
+      "data-action-map='{\"error\":\"hideBrokenArt\"}'>";
   }
   function rowHtml(row) {
     return '<div class="es-row" role="button" tabindex="0" data-kind="' + esc(row.kind) +

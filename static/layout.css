@@ -363,3 +363,6 @@
       height: var(--cp-size-mobile, var(--cp-size, 40px));
     }
   }
+
+/* source-reference rows: hover highlight used to be an inline style pair */
+.es-src-row:hover { background: var(--accent2); }

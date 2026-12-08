@@ -692,8 +692,8 @@ function renderBenchedNpcs() {
       : '<span class="badge badge-muted" style="font-size:0.72rem">ALLY</span>';
     return `<div class="initiative-card benched-card" draggable="true"
       data-en-id="${p.en_id}"
-      ondragstart="benchedDragStart(event, ${p.en_id})"
-      ondragend="benchedDragEnd(event)"
+      data-action-map='{"dragstart":"benchedDragStart","dragend":"benchedDragEnd"}'
+      data-call='{"a":[{"v":1},{"d":"en-id","int":true}]}'
       style="cursor:grab;opacity:0.7;border-style:dashed">
       <div class="init-turn-marker" style="background:var(--text-muted);color:var(--bg)">⏸</div>
       <div class="init-info" style="flex:1">
