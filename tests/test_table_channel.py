@@ -1224,12 +1224,8 @@ def test_the_sheet_carries_the_concentration_card_and_the_check():
     js = read_js("sheet.js")
     assert 'id="conc-value"' in tpl and 'id="conc-check"' in tpl
     assert "character.concentration" in tpl, "the card must render the stored state"
-    # _sheet_top.html looks exactly like the sheet's top block but NOTHING includes it: UI added
-    # there is invisible. This test caught that the hard way — keep the dead files dead.
-    dead = (repo / "templates" / "_sheet_top.html").read_text()
-    assert 'id="conc-value"' not in dead, "a second copy in an unincluded partial is a trap"
-    included = set(re.findall(r'{%\s*include\s+"([^"]+)"', tpl))
-    assert "_sheet_top.html" not in included
+    # Four _sheet_*.html partials once mirrored this block while nothing included them, so UI
+    # added there was invisible. They are gone; test_template_partials keeps it that way.
     assert "function showConcentrationCheck(" in js
     assert "payload.concentration_dc" in js, "the prompt has to come from the event's DC"
     assert "function _conSaveBonus(" in js and ".save-row" in js, "read the sheet's own CON save"

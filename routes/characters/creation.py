@@ -50,6 +50,7 @@ from core.http import _render
 from core.security import NEXT_ALLOWED_HOSTS, require_user, safe_next
 from routes.characters.ai_routes import _calculate_attacks
 from routes.schemas import CreateCharacter
+from services.backgrounds import background_grants
 from services.leveling import (
     DOMAIN_SPELLS,
     EXPERTISE_LEVELS,
@@ -323,10 +324,7 @@ def _build_character(data: dict, user_id: int) -> tuple[int, str]:
     # Spell slots from SRD data
     spell_slots = get_spell_slots(class_name, level)
 
-    # Passive perception: 10 + WIS mod + proficiency if Perception proficient
     skills_list = data.get("skills", [])
-    wis_mod = ability_mod(stats["wisdom"])
-    passive = 10 + wis_mod + (prof_bonus if "Perception" in skills_list else 0)
 
     # Starting proficiencies from class (PHB 2014)
     def _parse_prof_list(raw):
@@ -380,6 +378,33 @@ def _build_character(data: dict, user_id: int) -> tuple[int, str]:
                     languages_list.append(v)
             race_data = dict(race_data)
             race_data["languages"] = languages_list
+
+    # Merge background-granted proficiencies (PHB 2014 p.125-141). A background
+    # grants its two skills, tools and (concrete) languages independently of the
+    # class picks, so they are added on top rather than competing for the class's
+    # skill slots. Free-choice language grants are skipped — nobody can pick for
+    # the player here.
+    bg_grants = background_grants(data.get("background", ""))
+    for v in bg_grants["skills"]:
+        if v not in skills_list:
+            skills_list.append(v)
+    for v in bg_grants["tools"]:
+        if v not in tool_profs:
+            tool_profs.append(v)
+    if bg_grants["languages"]:
+        _langs = list(race_data.get("languages", ["Common"]))
+        for v in bg_grants["languages"]:
+            if v not in _langs:
+                _langs.append(v)
+        race_data = dict(race_data)
+        race_data["languages"] = _langs
+
+    # Passive perception: 10 + WIS mod + proficiency if Perception proficient.
+    # Computed after every proficiency merge (race, subclass, background) so a
+    # background-granted Perception actually counts.
+    passive = 10 + ability_mod(stats["wisdom"]) + (
+        prof_bonus if "Perception" in skills_list else 0
+    )
 
     # Racial speed override (Wood Elf: 35 ft)
     if racial_effects.get("speed"):
@@ -862,6 +887,20 @@ async def build_from_npc(request: Request):
         "character_data": char_data,
     }
     return JSONResponse(result)
+
+
+@router.get("/api/backgrounds/{name}", response_class=JSONResponse)
+def background_detail(request: Request, name: str):
+    """Proficiencies and feature for one background — powers the wizard panel.
+
+    Auth-gated like the rest of the wizard: the panel must show exactly what
+    creation applies, never more.
+    """
+    require_user(request)
+    grants = background_grants(name)
+    if not grants["found"]:
+        return JSONResponse({"name": name, "found": False}, status_code=404)
+    return JSONResponse(grants)
 
 
 @router.get("/api/spells/starting", response_class=JSONResponse)

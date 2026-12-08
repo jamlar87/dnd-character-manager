@@ -109,8 +109,7 @@
   },
   {
     "name": "Clasp Agent",
-    "description": "You were a member of the Clasp, a powerful thieves' guild with operations across Tal'Dorei. You know the value of information, the weight of a coin, and the sharp edge of a blade. Whether you left the guild or still work for them, the Clasp's influence follows you.",
-    "skills": [
+    "skill_proficiencies": [
       "Deception",
       "Stealth"
     ],
@@ -118,49 +117,55 @@
       "Thieves' tools",
       "Poisoner's kit"
     ],
+    "languages": [],
+    "equipment": [],
     "feature": {
       "name": "A Favor in Turn",
       "description": "You have gained enough clout in the Clasp that you can call in a favor from your contacts whenever you're close enough to a center of syndicate activity. A request for a favor can be no longer than 20 words."
     },
+    "description": "You were a member of the Clasp, a powerful thieves' guild with operations across Tal'Dorei. You know the value of information, the weight of a coin, and the sharp edge of a blade. Whether you left the guild or still work for them, the Clasp's influence follows you.",
     "source": "(Tal'Dorei Campaign Setting Reborn)",
     "_source_manual": "TCSR"
   },
   {
     "name": "Lyceum Student",
-    "description": "You studied at the Lyceum of Emon, one of Tal'Dorei's most prestigious academies of magic. Your education grants you access to scholarly resources and a network of fellow alumni.",
-    "skills": [
+    "skill_proficiencies": [
       "Arcana",
       "History"
     ],
     "tool_proficiencies": [
       "Calligrapher's supplies"
     ],
+    "languages": [],
+    "equipment": [],
     "feature": {
       "name": "Academic Requisition",
       "description": "You've gained an ally among the staff, enabling access to certain private areas within the Lyceum and other allied universities. Whenever you're on Lyceum grounds, you can access restricted sections of the library."
     },
+    "description": "You studied at the Lyceum of Emon, one of Tal'Dorei's most prestigious academies of magic. Your education grants you access to scholarly resources and a network of fellow alumni.",
     "source": "(Tal'Dorei Campaign Setting Reborn)",
     "_source_manual": "TCSR"
   },
   {
     "name": "Reformed Cultist",
-    "description": "You once belonged to a cult dedicated to one of the Betrayer Gods. Whether you escaped, were cast out, or saw the error of your ways, you now carry the dark knowledge of your former faith.",
-    "skills": [
+    "skill_proficiencies": [
       "Deception",
       "Religion"
     ],
     "tool_proficiencies": [],
+    "languages": [],
+    "equipment": [],
     "feature": {
       "name": "Fell Teachings",
       "description": "You were inundated with knowledge about one of the Betrayer Gods. You know by heart everything from their basic commandments to some of their most esoteric secrets."
     },
+    "description": "You once belonged to a cult dedicated to one of the Betrayer Gods. Whether you escaped, were cast out, or saw the error of your ways, you now carry the dark knowledge of your former faith.",
     "source": "(Tal'Dorei Campaign Setting Reborn)",
     "_source_manual": "TCSR"
   },
   {
     "name": "Whitestone Rifle Corps",
-    "description": "You served in the Whitestone Rifle Corps, an elite military unit armed with the famous firearms of Whitestone. Your training with black powder weapons and dedication to protecting Whitestone sets you apart.",
-    "skills": [
+    "skill_proficiencies": [
       "Athletics",
       "Intimidation"
     ],
@@ -168,10 +173,13 @@
       "Tinker's tools",
       "Firearms (if used in campaign)"
     ],
+    "languages": [],
+    "equipment": [],
     "feature": {
       "name": "Rifle Corps Training",
       "description": "You have extensive training with firearms and explosives. You can maintain and repair firearms, and you know where to acquire black powder and ammunition in any major city."
     },
+    "description": "You served in the Whitestone Rifle Corps, an elite military unit armed with the famous firearms of Whitestone. Your training with black powder weapons and dedication to protecting Whitestone sets you apart.",
     "source": "(Tal'Dorei Campaign Setting Reborn)",
     "_source_manual": "TCSR"
   },
@@ -200,7 +208,7 @@
     "_source_manual": "WGE"
   },
   {
-    "name": "Charlatan",
+    "name": "Charlatan (Sharn)",
     "skill_proficiencies": [
       "Deception",
       "Sleight of Hand"
@@ -212,15 +220,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Sharn Ties",
-      "description": "1d4 Charlatan\n\n1 You're a con artist from the lower wards, but you've established a false identity as an upper ward noble.\n\n2 You've crafted the identity of a prophet driven by holy visions. If you are a divine spellcaster, your actual faith may be entirely different from the one you profess.\n\n3 You've adopted the identity of a refugee from the war, but in fact you're running from an infamous past. Are you a war criminal? An agitator? A former spy hiding from your employers?\n\n4 You're a covert operative working for another nation, or for a powerful agency (a dragonmarked house, the City Watch, a criminal organization). Are you carrying out missions, or are you a sleeper agent building a deep cover?"
+      "name": "False Identity",
+      "description": ""
     },
-    "description": "Whether you're a grifter or a spy, there's plenty of opportunities in Sharn.",
+    "description": "Whether you're a grifter or a spy, there's plenty of opportunities in Sharn. 1d4 Charlatan\n\n1 You're a con artist from the lower wards, but you've established a false identity as an upper ward noble.\n\n2 You've crafted the identity of a prophet driven by holy visions. If you are a divine spellcaster, your actual faith may be entirely different from the one you profess.\n\n3 You've adopted the identity of a refugee from the war, but in fact you're running from an infamous past. Are you a war criminal? An agitator? A former spy hiding from your employers?\n\n4 You're a covert operative working for another nation, or for a powerful agency (a dragonmarked house, the City Watch, a criminal organization). Are you carrying out missions, or are you a sleeper agent building a deep cover?",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Criminal",
+    "name": "Criminal (Sharn)",
     "skill_proficiencies": [
       "Deception",
       "Stealth"
@@ -232,15 +240,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Sharn Ties",
-      "description": "1d4 Criminal\n\n1 You have family or friends in the organization, but you've still got to prove yourself to the gang.\n\n2 You retired from the criminal life long ago. But you still have deep roots with the organization, and now they're pulling you back in.\n\n3 You're secretly working for the City Watch or a foreign crime agency, trying to worm your way into the underworld of Sharn.\n\n4 You're an independent agent working with more than one of Sharn's gangs. While you value your freedom, if you're not careful you could make enemies on all sides."
+      "name": "Criminal Contact",
+      "description": ""
     },
-    "description": "Sharn is home to a number of powerful criminal organizations, and your background gives a tie to one of them.",
+    "description": "Sharn is home to a number of powerful criminal organizations, and your background gives a tie to one of them. 1d4 Criminal\n\n1 You have family or friends in the organization, but you've still got to prove yourself to the gang.\n\n2 You retired from the criminal life long ago. But you still have deep roots with the organization, and now they're pulling you back in.\n\n3 You're secretly working for the City Watch or a foreign crime agency, trying to worm your way into the underworld of Sharn.\n\n4 You're an independent agent working with more than one of Sharn's gangs. While you value your freedom, if you're not careful you could make enemies on all sides.",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Entertainer",
+    "name": "Entertainer (Sharn)",
     "skill_proficiencies": [
       "Acrobatics",
       "Performance"
@@ -252,15 +260,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Sharn Ties",
-      "description": "1d4 Entertainer\n\n1 You're a favorite in the toughest taverns of the lower wards. The darker the dive, the better.\n\n2 You're an understudy at one of the grand theaters in Upper Menthis.\n\n3 You specialize in religious music and performance. You will usually be welcomed at any temple of your faith.\n\n4 You're preserving an unusual artistic tradition through your work. You have an eccentric patron who's driving you to explore the roots of this tradition."
+      "name": "By Popular Demand",
+      "description": ""
     },
-    "description": "As an entertainer, you can find a place to perform anywhere in Sharn.",
+    "description": "As an entertainer, you can find a place to perform anywhere in Sharn. 1d4 Entertainer\n\n1 You're a favorite in the toughest taverns of the lower wards. The darker the dive, the better.\n\n2 You're an understudy at one of the grand theaters in Upper Menthis.\n\n3 You specialize in religious music and performance. You will usually be welcomed at any temple of your faith.\n\n4 You're preserving an unusual artistic tradition through your work. You have an eccentric patron who's driving you to explore the roots of this tradition.",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Folk Hero",
+    "name": "Folk Hero (Sharn)",
     "skill_proficiencies": [
       "Animal Handling",
       "Survival"
@@ -272,15 +280,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Sharn Ties",
-      "description": "1d4 Folk Hero\n\n1 You grew up in the lower wards. You fight to protect your people both from the depredations of gangs and abuse at the hands of the wealthy.\n\n2 You're working to improve the image of a marginalized minority group (goblins, changelings, warforged) in Sharn.\n\n3 You're a refugee driven from your home by the war. You want to protect other refugees, but you're also an opponent of the monarchies that drove the nations into war.\n\n4 You're celebrated for an amazing"
+      "name": "Rustic Hospitality",
+      "description": ""
     },
-    "description": "As folk hero, you have your roots among the common people.",
+    "description": "As folk hero, you have your roots among the common people. 1d4 Folk Hero\n\n1 You grew up in the lower wards. You fight to protect your people both from the depredations of gangs and abuse at the hands of the wealthy.\n\n2 You're working to improve the image of a marginalized minority group (goblins, changelings, warforged) in Sharn.\n\n3 You're a refugee driven from your home by the war. You want to protect other refugees, but you're also an opponent of the monarchies that drove the nations into war.\n\n4 You're celebrated for an amazing",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Guild Artisan",
+    "name": "Guild Artisan (Sharn)",
     "skill_proficiencies": [
       "Insight",
       "Persuasion"
@@ -291,15 +299,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Guild Artisan",
-      "description": "There’s always work for a talented individual in Sharn. Masons work on the towers. Smiths hammer away in the cogs. Bakers and brewers tend to the endless appetites of the common folk. The largest guilds are tied to the dragonmarked houses. The Fabricator’s Guild of House Gannith deals with manufacturing trades, while the Hosterler’s Guild of House Ghallanda covers inns, taverns, and restaurants. Are you part of one of these international guilds, or tied to a smaller local organization?"
+      "name": "Guild Membership",
+      "description": ""
     },
-    "description": "Guild Artisan background from Sharn.",
+    "description": "Guild Artisan background from Sharn. There’s always work for a talented individual in Sharn. Masons work on the towers. Smiths hammer away in the cogs. Bakers and brewers tend to the endless appetites of the common folk. The largest guilds are tied to the dragonmarked houses. The Fabricator’s Guild of House Gannith deals with manufacturing trades, while the Hosterler’s Guild of House Ghallanda covers inns, taverns, and restaurants. Are you part of one of these international guilds, or tied to a smaller local organization?",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Hermit",
+    "name": "Hermit (Sharn)",
     "skill_proficiencies": [
       "Medicine",
       "Religion"
@@ -310,15 +318,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Hermit",
-      "description": "As a hermit, you spent a considerable time in seclusion before making a discovery that drew you back to the world. Were you isolated in Sharn, or did you discover something that’s drawn you to the City of Towers?"
+      "name": "Discovery",
+      "description": ""
     },
-    "description": "Hermit background from Sharn.",
+    "description": "Hermit background from Sharn. As a hermit, you spent a considerable time in seclusion before making a discovery that drew you back to the world. Were you isolated in Sharn, or did you discover something that’s drawn you to the City of Towers?",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Noble",
+    "name": "Noble (Sharn)",
     "skill_proficiencies": [
       "History",
       "Persuasion"
@@ -329,15 +337,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Noble",
-      "description": "Are you part of one of the noble families of Sharn, or you a scion of a distant line? If you have your roots in Sharn, you likely have a family estate in an upper ward. However, being so close to your family means that you'll have to deal with their demands and expectations... and your actions could tarnish your family’s reputation."
+      "name": "Position of Privilege",
+      "description": ""
     },
-    "description": "Noble background from Sharn.",
+    "description": "Noble background from Sharn. Are you part of one of the noble families of Sharn, or you a scion of a distant line? If you have your roots in Sharn, you likely have a family estate in an upper ward. However, being so close to your family means that you'll have to deal with their demands and expectations... and your actions could tarnish your family’s reputation.",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Outlander",
+    "name": "Outlander (Sharn)",
     "skill_proficiencies": [
       "Athletics",
       "Survival"
@@ -348,15 +356,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Outlander",
-      "description": "You are unfamiliar with the ways of civilization. So what’s drawn you to the greatest city in Khorvaire? Are you dazzled by the wonders of Sharn, or do you find the city to be disturbing and unnatural?"
+      "name": "Wanderer",
+      "description": ""
     },
-    "description": "Outlander background from Sharn.",
+    "description": "Outlander background from Sharn. You are unfamiliar with the ways of civilization. So what’s drawn you to the greatest city in Khorvaire? Are you dazzled by the wonders of Sharn, or do you find the city to be disturbing and unnatural?",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Sage",
+    "name": "Sage (Sharn)",
     "skill_proficiencies": [
       "Arcana",
       "History"
@@ -365,15 +373,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Sage",
-      "description": "You’re well versed in history and arcane lore, and you have a gift for uncovering the information you need. What is it that drives your pursuit of knowledge?"
+      "name": "Researcher",
+      "description": ""
     },
-    "description": "Sage background from Sharn.",
+    "description": "Sage background from Sharn. You’re well versed in history and arcane lore, and you have a gift for uncovering the information you need. What is it that drives your pursuit of knowledge?",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Sailor",
+    "name": "Sailor (Sharn)",
     "skill_proficiencies": [
       "Athletics",
       "Perception"
@@ -385,15 +393,15 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Sailor",
-      "description": "Sharn is one of the most important ports in Eberron. It’s the gate to the Thunder Sea, and ships come in from across Eberron. Are you a local, or did you come to Sharn on a Lhazaar vessel or an Aereni galleon?"
+      "name": "Ship's Passage",
+      "description": ""
     },
-    "description": "Sailor background from Sharn.",
+    "description": "Sailor background from Sharn. Sharn is one of the most important ports in Eberron. It’s the gate to the Thunder Sea, and ships come in from across Eberron. Are you a local, or did you come to Sharn on a Lhazaar vessel or an Aereni galleon?",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
   {
-    "name": "Soldier",
+    "name": "Soldier (Sharn)",
     "skill_proficiencies": [
       "Athletics",
       "Intimidation"
@@ -413,7 +421,7 @@
     "_source_manual": "WGE"
   },
   {
-    "name": "Urchin",
+    "name": "Urchin (Sharn)",
     "skill_proficiencies": [
       "Sleight of Hand",
       "Stealth"
@@ -425,10 +433,10 @@
     "languages": [],
     "equipment": [],
     "feature": {
-      "name": "Urchin Background",
-      "description": "The lower wards of Sharn are riddled with poverty. You had to find your own path in the harsh city. Are you an orphan, or were you scavenging to help ailing parents or needy siblings? Are you still young, or is your time as an urchin a thing of the past?"
+      "name": "City Secrets",
+      "description": ""
     },
-    "description": "The lower wards of Sharn are riddled with poverty. You had to find your own path in the harsh city. Are you an orphan, or were you scavenging to help ailing parents or needy siblings? Are you still young, or is your time as an urchin a thing of the past?",
+    "description": "The lower wards of Sharn are riddled with poverty. You had to find your own path in the harsh city. Are you an orphan, or were you scavenging to help ailing parents or needy siblings? Are you still young, or is your time as an urchin a thing of the past? The lower wards of Sharn are riddled with poverty. You had to find your own path in the harsh city. Are you an orphan, or were you scavenging to help ailing parents or needy siblings? Are you still young, or is your time as an urchin a thing of the past?",
     "source": "(Wayfinder's Guide to Eberron)",
     "_source_manual": "WGE"
   },
@@ -676,20 +684,6 @@
     "_source_manual": "GGR"
   },
   {
-    "name": "Rakdos Guild Spells",
-    "skill_proficiencies": [],
-    "tool_proficiencies": [],
-    "languages": [],
-    "equipment": [],
-    "feature": {
-      "name": "Rakdos Guild Spells",
-      "description": "Prerequisite: Spellcasting or Pact Magic class feature\nFor you, the spells on the Rakdos Guild Spells table are added to the spell list of your spellcasting class. (If you are a multiclass character with multiple spell lists, these spells are added to all of them.)\n\nRAKDOS GUILD SPELLS\nSpell Level\nSpells\nCantrip\nfire bolt, vicious mockery\n1st\nburning hands, dissonant whispers, hellish rebuke\n2nd\ncrown of madness, enthrall, flaming sphere\n3rd\nfear, haste\n4th\nconfusion, wall of fire\n5th\ndominate person\n\nYour magic often produces a flashy spectacle, wreathing you or your targets in a mixture of harmless flame and shadowy shapes. When you manipulate an opponent's mind, a flaming symbol of Rakdos might momentarily appear like a mask over the target's face."
-    },
-    "description": "Background feature for members of the Cult of Rakdos, granting additional spells and a flashy magical style.",
-    "source": "(Guildmasters' Guide to Ravnica)",
-    "_source_manual": "GGR"
-  },
-  {
     "name": "Selesnya Initiate",
     "skill_proficiencies": [
       "Nature",
@@ -747,34 +741,6 @@
     "description": "Imagine a perfect world: one in which nature and civilization exist in harmony, adapted to each other; one in which life is shaped to match its environment and the environment is shaped to match life. That's the world you have been trying to grow in the laboratories of the Simic Combine. Nature is all about adaptation, evolution, and balance- but for it to keep up with the pace of advancing civilization, nature needs some help from biomancers and terraformers. If, along the way, you happen to create super-soldiers and mutant monsters that can bolster the combine's defenses against the schemes and ambitions of the other guilds, so much the better.",
     "source": "(Guildmasters' Guide to Ravnica)",
     "_source_manual": "GGR"
-  },
-  {
-    "name": "Cult of the Dragon Infiltrator",
-    "skill_proficiencies": [],
-    "tool_proficiencies": [],
-    "languages": [],
-    "equipment": [],
-    "feature": {
-      "name": "Cult of the Dragon Infiltrator",
-      "description": "You have infiltrated the ranks of the Cult of the Dragon. Having spied on the organization for quite some time, you are familiar with its inner workings and customs. You have a second identity as an initiate of the cult, enough of a facade to blend in as a simple grunt or servant."
-    },
-    "description": "Optional feature that can replace the feature normally granted by your background.",
-    "source": "(Hoard of the Dragon Queen)",
-    "_source_manual": "HotDQ"
-  },
-  {
-    "name": "Dragon Scholar",
-    "skill_proficiencies": [],
-    "tool_proficiencies": [],
-    "languages": [],
-    "equipment": [],
-    "feature": {
-      "name": "Dragon Scholar",
-      "description": "You have studied dragons and their lore for many years. You can automatically identify locations built or used by dragons and can identify dragon eggs and scales by sight. If you fail an Intelligence check to recall lore relating to dragons, you know someone or some book you can consult for the answer unless the DM rules that the lore is unknown."
-    },
-    "description": "Optional feature that can replace the feature normally granted by your background.",
-    "source": "(Hoard of the Dragon Queen)",
-    "_source_manual": "HotDQ"
   },
   {
     "name": "Variant Criminal: Spy",
@@ -1204,34 +1170,6 @@
     "_source_manual": "ToA"
   },
   {
-    "name": "Background Template (Hoard of the Dragon Queen)",
-    "skill_proficiencies": [],
-    "tool_proficiencies": [],
-    "languages": [],
-    "equipment": [],
-    "feature": {
-      "name": "Optional Feature: Cult of the Dragon Infiltrator",
-      "description": "You have infiltrated the ranks of the Cult of the Dragon. Having spied on the organization for quite some time, you are familiar with its inner workings and customs. You have a second identity as an initiate of the cult, enough of a facade to blend in as a simple grunt or servant."
-    },
-    "description": "A background template that applies to any background that you select or create. You can replace or augment some or all of the options in your chosen background with one or more of the elements given below. Each section tells you whether it replaces or adds to your background.",
-    "source": "(Hoard of the Dragon Queen)",
-    "_source_manual": "HotDQ"
-  },
-  {
-    "name": "Optional Feature: Dragon Scholar",
-    "skill_proficiencies": [],
-    "tool_proficiencies": [],
-    "languages": [],
-    "equipment": [],
-    "feature": {
-      "name": "Dragon Scholar",
-      "description": "You have studied dragons and their lore for many years. You can automatically identify locations built or used by dragons and can identify dragon eggs and scales by sight. If you fail an Intelligence check to recall lore relating to dragons, you know someone or some book you can consult for the answer unless the DM rules that the lore is unknown."
-    },
-    "description": "An optional feature that you can choose in place of the feature normally granted by your background.",
-    "source": "(Hoard of the Dragon Queen)",
-    "_source_manual": "HotDQ"
-  },
-  {
     "name": "Forest Dweller",
     "skill_proficiencies": [
       "Nature",
@@ -1648,20 +1586,6 @@
       "description": "You've cleared enough lessons—and have gained an ally or two among the staff—to enable access to certain private areas within the Lyceum and other allied universities. Whenever you're on Lyceum grounds or at another major academic institution, you can requisition any set of tools found in the fifth edition rules, Each set of tools is magically marked to sound an alarm if they are removed from the university's grounds. When you seek services such as spellcasting from an NPC at the Alabaster Lyceum or a related institution, you can use those services at a 25 percent discount, at the GM's discretion."
     },
     "description": "You most likely came up through money or hailed from a family with social prestige if you were able to afford tuition at the Alabaster Lyceum in Emon. But whatever your origin, your interests and pursuits brought you to the hallowed halls of Tal'Dorei's highest place of learning, where you soaked in every lesson you could, hoping to better make your mark on the world.",
-    "source": "(Tal'Dorei Campaign Setting Reborn)",
-    "_source_manual": "TCSR"
-  },
-  {
-    "name": "Lycеum Scholar",
-    "skill_proficiencies": [],
-    "tool_proficiencies": [],
-    "languages": [],
-    "equipment": [],
-    "feature": {
-      "name": "",
-      "description": ""
-    },
-    "description": "A student of the Lyceum, with personality traits, ideals, bonds, and flaws tables provided.",
     "source": "(Tal'Dorei Campaign Setting Reborn)",
     "_source_manual": "TCSR"
   },

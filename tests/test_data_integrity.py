@@ -167,6 +167,51 @@ class TestBackgrounds:
         assert len(BACKGROUNDS) >= 10
         assert isinstance(BACKGROUND_INFO, dict)
 
+    def test_manual_background_rows_are_clean(self):
+        # The manual import is the wizard's dropdown source, so the file itself has
+        # to hold the invariants: ASCII names (a Cyrillic "е" once shadowed a real
+        # background), one key set per row (legacy "skills" spellings migrated),
+        # no duplicate names, and a feature for every background.
+        import json
+        import pathlib
+
+        path = pathlib.Path("data/manual_data/backgrounds.json")
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        assert rows, "backgrounds.json is empty"
+
+        canonical = {
+            "_source_manual",
+            "name",
+            "source",
+            "description",
+            "feature",
+            "skill_proficiencies",
+            "tool_proficiencies",
+            "languages",
+            "equipment",
+        }
+        names = [row["name"] for row in rows]
+        assert len(names) == len(set(names)), "duplicate background names"
+
+        for row in rows:
+            name = row["name"]
+            assert name.isascii(), f"non-ASCII background name: {name!r}"
+            assert set(row) == canonical, f"{name}: unexpected keys {set(row) ^ canonical}"
+            assert isinstance(row["feature"], dict) and row["feature"].get("name"), \
+                f"{name}: missing feature name"
+            for key in ("skill_proficiencies", "tool_proficiencies", "languages", "equipment"):
+                assert isinstance(row[key], list), f"{name}: {key} is not a list"
+
+    def test_manual_backgrounds_do_not_shadow_core_entries(self):
+        import json
+        import pathlib
+
+        from core.constants import BACKGROUND_INFO
+
+        rows = json.loads(pathlib.Path("data/manual_data/backgrounds.json").read_text(encoding="utf-8"))
+        clash = sorted({row["name"] for row in rows} & set(BACKGROUND_INFO))
+        assert not clash, f"manual rows shadow core backgrounds: {clash}"
+
     def test_alignments(self):
         assert isinstance(ALIGNMENTS, list)
         assert len(ALIGNMENTS) >= 9

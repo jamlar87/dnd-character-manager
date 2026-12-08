@@ -121,19 +121,20 @@ document.addEventListener('click', e => {
 **Templates to process (by handler count):**
 1. `templates/sheet.html` — ~120 handlers
 2. `templates/dm_tools.html` — ~100 handlers
-3. `templates/_sheet_top.html` — ~45 handlers
-4. `templates/_sheet_header.html` — ~35 handlers
-5. `templates/campaign_detail.html` — ~30 handlers
-5. `templates/create.html` — ~25 handlers
-6. `templates/dashboard.html` — ~20 handlers
-7. `templates/layout.html` — ~15 handlers
-8. `templates/map_player.html` — ~10 handlers
-9. `templates/_char_portrait.html` — ~5 handlers
-10. `templates/_sheet_modals.html` — ~40 handlers
-11. `templates/_sheet_sidebar.html` — ~30 handlers
-12. `templates/map.html` — ~15 handlers
-13. `templates/_map_toolbar.html` — ~10 handlers
-14. `templates/table.html` — ~10 handlers
+3. `templates/campaign_detail.html` — ~30 handlers
+4. `templates/create.html` — ~25 handlers
+5. `templates/dashboard.html` — ~20 handlers
+6. `templates/layout.html` — ~15 handlers
+7. `templates/map_player.html` — ~10 handlers
+8. `templates/_char_portrait.html` — ~5 handlers
+9. `templates/map.html` — ~15 handlers
+10. `templates/_map_toolbar.html` — ~10 handlers
+11. `templates/table.html` — ~10 handlers
+
+> The old `_sheet_top/_sheet_header/_sheet_modals/_sheet_sidebar.html` entries were removed from
+> this list: those four files were dead copies nothing included and have been deleted. The sheet's
+> rail, header and modal blocks are inline in `sheet.html`. `tests/test_template_partials.py`
+> fails if a partial becomes unreachable again.
 
 ---
 

@@ -341,14 +341,12 @@ Counts are live rows at time of writing; they tell you what is exercised and wha
 | `sheet.html` | 218 KB | The character sheet. One page, all tabs, all modals' hosts. The single largest artifact in either app. |
 | `dm_tools.html` | 82 KB | DM workspace: Campaign Builder, Character Builder, AI Encounter Builder, Create Custom Trap |
 | `create.html` | 34 KB | Multi-step character creation wizard |
-| `_sheet_sidebar.html` | 31 KB | Persistent left rail of the sheet (vitals, saves, skills, attacks) |
-| `_sheet_top.html` | 16 KB | Header strip: portrait, name, class/level, HP, AC, inspiration |
 | `campaign_detail.html` | 15 KB | Campaign overview: party, quests, locations, session notes |
 | `table.html` | 14 KB | Player-facing table view (keyed by `player_key`) |
 | `dashboard.html` | 12 KB | Character list, favorites, create/import entry |
 | `landing.html` | 11 KB | Logged-out marketing page |
 | `map.html` / `map_player.html` | 9.5 / 5.3 KB | DM map editor / player mirror |
-| `_sheet_header.html`, `_sheet_modals.html`, `_sheet_scripts.html`, `_char_portrait.html`, `_map_toolbar.html`, `layout.html`, `login/register/reset/change_password.html` | small | Partials and auth pages |
+| `_sheet_scripts.html`, `_char_portrait.html`, `_map_toolbar.html`, `layout.html`, `login/register/reset/change_password.html`, `status.html` | small | Partials and auth pages. The sheet's left rail, header, and modal blocks are NOT partials — they are inline in `sheet.html` (the old `_sheet_sidebar/_sheet_top/_sheet_header/_sheet_modals.html` copies were dead files nothing included and are deleted; `tests/test_template_partials.py` fails if a partial becomes unreachable again) |
 
 **Sheet tabs** (`data-tab` values in `sheet.html`): `actions`, `features`, `spells`, `inventory`, `history`. Additional panes rendered as sections: **Notes**, **Relationships**. Tabs are plain JS show/hide over server-rendered DOM; state survives via the page's own JS, not client routing.
 
@@ -1455,22 +1453,18 @@ FILES: 284
 
 ---
 
-## C2. Templates (`/home/james/dnd-character-manager/templates/`, 21 files, 520 KB)
+## C2. Templates (`/home/james/dnd-character-manager/templates/`, 18 files, 418 KB)
 
 | File | Size | Use |
 |---|---|---|
 | `sheet.html` | 218 KB | **The character sheet.** All tab markup in one file; the tab scripts live in `static/sheet/`. Biggest template by far. |
 | `dm_tools.html` | 82 KB | **The DM Tools page.** Encounter builder, NPC library, campaigns, maps, traps, loot panels. |
 | `create.html` | 34 KB | Character creation wizard shell (steps injected by `static/create-*.js`). |
-| `_sheet_sidebar.html` | 31 KB | Sheet left rail: ability scores, saves, skills, senses. |
-| `_sheet_top.html` | 16 KB | Sheet header block: name, class/level, HP, AC, conditions, inspiration. |
 | `table.html` | 14 KB | Player table view (`/table/{player_key}`): roll feed + party HP. |
 | `campaign_detail.html` | 15 KB | Campaign page: roster, notes, XP, shared stash, links to maps. |
 | `dashboard.html` | 12 KB | Character list / home after login. |
 | `landing.html` | 11 KB | Marketing/landing page at `/`. |
-| `_sheet_modals.html` | 12 KB | Sheet dialogs: spell picker, item add, feat picker, level-up. |
 | `map.html` | 10 KB | DM battle-map editor shell. |
-| `_sheet_header.html` | 7.8 KB | Sheet identity strip (portrait, race/class, xp bar). |
 | `register.html` / `login.html` / `reset_password.html` / `change_password.html` | 3–3.9 KB | Auth pages. |
 | `_sheet_scripts.html` | 3.3 KB | Per-tab script include block with cache-busting. |
 | `map_player.html` | 5.3 KB | Player-facing mirrored map view. |

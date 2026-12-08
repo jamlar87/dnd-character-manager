@@ -77,18 +77,72 @@ function showSkillInfo(_s) {
   document.getElementById('char-align').innerHTML = ALIGNMENTS.map(a => `<option>${a}</option>`).join('');
 })();
 
+let _bgToken = 0;
+
+function _bgSourceBadge(bg) {
+  const src = BACKGROUND_SOURCES[bg] || '';
+  if (!src) return '';
+  return `<span class="src-badge" onclick="event.stopPropagation();openSourceRef(this.dataset.src)" data-src="${src.replace(/"/g, '&quot;')}" title="Click to open ${src}">📚 ${src}</span>`;
+}
+
+function _bgShell(bg, body) {
+  return `<div class="bg-head"><strong>${escapeHtml(bg)}</strong>${_bgSourceBadge(bg)}</div><div class="bg-body">${body}</div>`;
+}
+
+function _bgChipGroups(g) {
+  const groups = [
+    ['Skills', g.skills],
+    ['Tools', g.tools],
+    ['Languages', g.languages],
+    ['Equipment', g.equipment],
+  ].filter(([, values]) => values && values.length);
+  if (!groups.length) return '<div class="bg-empty">No proficiencies recorded for this background.</div>';
+  return groups.map(([label, values]) =>
+    `<div class="bg-grant"><span class="bg-grant-label">${label}</span>` +
+    values.map(v => `<span class="bg-chip">${escapeHtml(v)}</span>`).join('') + '</div>'
+  ).join('');
+}
+
+function _bgFeature(feature) {
+  if (!feature || !feature.name) return '';
+  return `<details class="bg-details"><summary>Feature: ${escapeHtml(feature.name)}</summary>` +
+    (feature.description ? `<p>${escapeHtml(feature.description)}</p>` : '') + '</details>';
+}
+
+function _bgAbout(g) {
+  if (!g.description) return '';
+  return `<details class="bg-details"><summary>About this background</summary><p>${escapeHtml(g.description)}</p></details>`;
+}
+
 function showBgInfo(bg) {
   const el = document.getElementById('bg-info');
-  if (!bg) { el.style.display = 'none'; document.getElementById('custom-bg-row').style.display = 'none'; return; }
+  const customRow = document.getElementById('custom-bg-row');
+  if (!bg) { el.style.display = 'none'; customRow.style.display = 'none'; return; }
   el.style.display = 'block';
   if (bg === 'Custom') {
-    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem"><span><strong>Custom Background</strong></span></div><br>${BACKGROUND_INFO['Custom']}`;
-    document.getElementById('custom-bg-row').style.display = 'block';
-  } else {
-    const src = BACKGROUND_SOURCES[bg] || '';
-    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem"><span><strong>${bg}</strong></span>${src ? `<span class="src-badge" onclick="event.stopPropagation();openSourceRef(this.dataset.src)" data-src="${src.replace(/"/g, '&quot;')}" style="font-size:0.72rem;color:var(--text-muted);opacity:0.7;white-space:nowrap;cursor:pointer" title="Click to open ${src}">📚 ${src}</span>` : ''}</div>${BACKGROUND_INFO[bg] || ''}`;
-    document.getElementById('custom-bg-row').style.display = 'none';
+    customRow.style.display = 'block';
+    el.innerHTML = `<div class="bg-head"><strong>Custom Background</strong></div>` +
+      `<div class="bg-body"><p class="bg-desc">${BACKGROUND_INFO['Custom'] || 'Describe your own background.'}</p></div>`;
+    return;
   }
+  customRow.style.display = 'none';
+  const token = ++_bgToken;
+  const prose = BACKGROUND_INFO[bg] || '';
+  el.innerHTML = _bgShell(bg, '<div class="bg-empty">Loading proficiencies…</div>');
+  fetch('/api/backgrounds/' + encodeURIComponent(bg), { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(g => {
+      if (token !== _bgToken) return; // a newer selection won
+      el.innerHTML = _bgShell(bg, g && g.found
+        ? _bgChipGroups(g) + _bgFeature(g.feature) + _bgAbout(g)
+        : (prose ? `<p class="bg-desc">${prose}</p>` : '<div class="bg-empty">No background data available.</div>'));
+    })
+    .catch(() => {
+      if (token !== _bgToken) return;
+      el.innerHTML = _bgShell(bg, prose
+        ? `<p class="bg-desc">${prose}</p>`
+        : '<div class="bg-empty">Could not load background data.</div>');
+    });
 }
 
 // ── Step 5: Review ──

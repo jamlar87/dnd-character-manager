@@ -248,8 +248,8 @@ class TestNoPageInlinesABlob:
         assert "data:image/png;base64" not in r.text
         assert f"/api/character/{cid}/portrait-image" in r.text
 
-    def test_modal_template_never_prints_portrait_url(self):
-        tpl = (ROOT / "templates" / "_sheet_modals.html").read_text()
+    def test_sheet_never_prints_portrait_url(self):
+        tpl = (ROOT / "templates" / "sheet.html").read_text()
         assert "{{ character.portrait_url }}" not in tpl
         assert "portrait_src" in tpl
 
