@@ -99,6 +99,7 @@ function showProfPicker(type, title, masterList, field) {
   
   const overlay = document.createElement('div');
   overlay.className = 'prof-picker-overlay';
+  overlay.id = 'prof-picker-overlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;display:flex;align-items:center;justify-content:center';
   overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
   
@@ -117,7 +118,7 @@ function showProfPicker(type, title, masterList, field) {
   let html = `<div style="flex-shrink:0"><h4 style="margin:0 0 0.25rem 0;font-size:0.95rem">${title}</h4>
     <p style="margin:0 0 0.5rem 0;font-size:0.7rem;color:var(--text-muted);line-height:1.4">${helpBlurbs[type] || ''}</p></div>`;
   if (masterList.length > 12) {
-    html += `<input type="text" id="prof-filter" placeholder="Filter..." style="width:100%;padding:0.35rem 0.5rem;margin-bottom:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.8rem;outline:none;flex-shrink:0" oninput="filterProfPicker(this.value)">`;
+    html += `<input type="text" id="prof-filter" placeholder="Filter..." style="width:100%;padding:0.35rem 0.5rem;margin-bottom:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.8rem;outline:none;flex-shrink:0" data-action="profFilter" data-call='{"a":[{"p":"value"}]}'>`;
   }
   html += `<div id="prof-options" style="display:flex;flex-direction:column;gap:0.15rem;flex:1;overflow-y:auto;min-height:0">`;
   
@@ -130,18 +131,18 @@ function showProfPicker(type, title, masterList, field) {
   
   sorted.forEach(name => {
     const checked = curSet.has(name.toLowerCase());
-    html += `<label style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0.4rem;border-radius:4px;cursor:pointer;font-size:0.82rem${checked ? ';background:rgba(255,255,255,0.04)' : ''}" 
-      onmouseenter="this.style.background='rgba(255,255,255,0.06)'" onmouseleave="this.style.background='${checked ? 'rgba(255,255,255,0.04)' : 'none'}'">
-      <input type="checkbox" ${checked ? 'checked' : ''} value="${name.replace(/"/g, '&quot;')}" onchange="toggleProfItem(this, '${field}', '${type}')" style="accent-color:var(--accent)">
+    html += `<label class="pick-row${checked ? ' checked' : ''}" style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0.4rem;border-radius:4px;cursor:pointer;font-size:0.82rem">
+      <input type="checkbox" ${checked ? 'checked' : ''} value="${name.replace(/"/g, '&quot;')}"
+        data-field="${field}" data-type="${type}" data-action="toggleProfItem" data-call='{"a":[{"e":true},{"d":"field"},{"d":"type"}]}' style="accent-color:var(--accent)">
       <span>${name}</span>
     </label>`;
   });
   html += `</div>`;
   
   html += `<div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:flex-end;flex-shrink:0">
-    <button onclick="clearAllProfs('${field}', '${type}')" style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Clear All</button>
-    <button onclick="selectAllProfs('${field}', '${type}')" style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Select All</button>
-    <button onclick="document.querySelector('.prof-picker-overlay').remove()" style="padding:0.3rem 0.8rem;border-radius:6px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;font-size:0.8rem">Done</button>
+    <button data-field="${field}" data-type="${type}" data-action="clearAllProfs" data-call='{"a":[{"d":"field"},{"d":"type"}]}' style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Clear All</button>
+    <button data-field="${field}" data-type="${type}" data-action="selectAllProfs" data-call='{"a":[{"d":"field"},{"d":"type"}]}' style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Select All</button>
+    <button data-action="removeById" data-call='{"a":[{"s":"prof-picker-overlay"}]}' style="padding:0.3rem 0.8rem;border-radius:6px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;font-size:0.8rem">Done</button>
   </div>`;
   
   panel.innerHTML = html;
@@ -300,6 +301,7 @@ function showDefensePicker(title, masterList, field, icon, helpText) {
   
   const overlay = document.createElement('div');
   overlay.className = 'defense-picker-overlay';
+  overlay.id = 'defense-picker-overlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9998;display:flex;align-items:center;justify-content:center';
   overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
   
@@ -309,7 +311,7 @@ function showDefensePicker(title, masterList, field, icon, helpText) {
   let html = `<div style="flex-shrink:0"><h4 style="margin:0 0 0.25rem 0;font-size:0.95rem">${title}</h4>
     <p style="margin:0 0 0.5rem 0;font-size:0.7rem;color:var(--text-muted);line-height:1.4">${helpText || ''}</p></div>`;
   if (masterList.length > 12) {
-    html += `<input type="text" id="def-filter" placeholder="Filter..." style="width:100%;padding:0.35rem 0.5rem;margin-bottom:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.8rem;outline:none;flex-shrink:0" oninput="filterDefensePicker(this.value)">`;
+    html += `<input type="text" id="def-filter" placeholder="Filter..." style="width:100%;padding:0.35rem 0.5rem;margin-bottom:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:0.8rem;outline:none;flex-shrink:0" data-action="defFilter" data-call='{"a":[{"p":"value"}]}'>`;
   }
   html += `<div id="def-options" style="display:flex;flex-direction:column;gap:0.15rem;flex:1;overflow-y:auto;min-height:0">`;
   
@@ -322,18 +324,18 @@ function showDefensePicker(title, masterList, field, icon, helpText) {
   
   sorted.forEach(name => {
     const checked = curSet.has(name.toLowerCase());
-    html += `<label style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0.4rem;border-radius:4px;cursor:pointer;font-size:0.82rem${checked ? ';background:rgba(255,255,255,0.04)' : ''}" 
-      onmouseenter="this.style.background='rgba(255,255,255,0.06)'" onmouseleave="this.style.background='${checked ? 'rgba(255,255,255,0.04)' : 'none'}'">
-      <input type="checkbox" ${checked ? 'checked' : ''} value="${name.replace(/"/g, '&quot;')}" onchange="toggleDefenseItem(this, '${field}', '${icon}')" style="accent-color:var(--accent)">
+    html += `<label class="pick-row${checked ? ' checked' : ''}" style="display:flex;align-items:center;gap:0.5rem;padding:0.3rem 0.4rem;border-radius:4px;cursor:pointer;font-size:0.82rem">
+      <input type="checkbox" ${checked ? 'checked' : ''} value="${name.replace(/"/g, '&quot;')}"
+        data-field="${field}" data-icon="${icon}" data-action="toggleDefenseItem" data-call='{"a":[{"e":true},{"d":"field"},{"d":"icon"}]}' style="accent-color:var(--accent)">
       <span>${name}</span>
     </label>`;
   });
   html += `</div>`;
   
   html += `<div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:flex-end;flex-shrink:0">
-    <button onclick="clearAllDefenses('${field}')" style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Clear All</button>
-    <button onclick="selectAllDefenses('${field}')" style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Select All</button>
-    <button onclick="document.querySelector('.defense-picker-overlay').remove()" style="padding:0.3rem 0.8rem;border-radius:6px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;font-size:0.8rem">Done</button>
+    <button data-field="${field}" data-action="clearAllDefenses" data-call='{"a":[{"d":"field"}]}' style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Clear All</button>
+    <button data-field="${field}" data-action="selectAllDefenses" data-call='{"a":[{"d":"field"}]}' style="padding:0.3rem 0.6rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;font-size:0.75rem">Select All</button>
+    <button data-action="removeById" data-call='{"a":[{"s":"defense-picker-overlay"}]}' style="padding:0.3rem 0.8rem;border-radius:6px;border:none;background:var(--accent);color:#fff;cursor:pointer;font-weight:600;font-size:0.8rem">Done</button>
   </div>`;
   
   panel.innerHTML = html;
@@ -541,3 +543,7 @@ async function toggleSkillProf(skillName) {
   location.reload();
 }
 
+/* ── CSP delegates for the proficiency / defense pickers ────────────── */
+// data-call {"p":"value"} passes the field's current value, not the element.
+function profFilter(q) { filterProfPicker(q || ''); }
+function defFilter(q) { filterDefensePicker(q || ''); }

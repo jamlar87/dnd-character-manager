@@ -737,3 +737,8 @@
   .item-card .src-badge, .item-card .item-dice-badge { flex: 0 0 auto; }
 }
 .item-card .item-detail { flex: 1 1 100%; align-self: stretch; }
+
+/* Proficiency / defense picker rows (replaces inline hover handlers) */
+.pick-row { transition: background 0.12s; }
+.pick-row.checked { background: rgba(255,255,255,0.04); }
+.pick-row:hover { background: rgba(255,255,255,0.06); }

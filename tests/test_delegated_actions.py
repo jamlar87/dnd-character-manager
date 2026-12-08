@@ -243,3 +243,46 @@ def test_the_action_layer_loads_once_and_in_order():
         assert specs != -1, "%s must load its action specs" % Path(path).name
         assert re.search(r"\{%\s*block\s+scripts\s*%\}", html), (
             f"{Path(path).name}: a script tag outside {{% block scripts %}} is dropped by Jinja inheritance")
+
+
+def test_global_argument_tokens_are_reachable_from_window():
+    """`{"g":"NAME"}` resolves through window.NAME, then window.__GLOBALS[NAME].
+
+    A top-level `const` is not a window property, so markup asking for one used
+    to receive the literal name back: the defense picker listed the 16 single
+    characters of "ALL_DAMAGE_TYPES" as its damage types, and {"g":"true"} passed
+    the truthy string "true" instead of a boolean. Anything named in markup has
+    to be published explicitly.
+    """
+    published = set()
+    for path in STATIC.rglob("*.js"):
+        src = path.read_text(errors="ignore")
+        published |= set(re.findall(r"window\.([A-Za-z0-9_]+)\s*=", src))
+        block = re.search(r"window\.__GLOBALS\s*=\s*Object\.assign\((.*?)\}\)", src, re.S)
+        if block:
+            published |= set(re.findall(r"([A-Za-z0-9_]+)\s*:", block.group(1)))
+
+    assert "window.__GLOBALS" in _text(STATIC / "ui" / "events.js"), (
+        "the dispatcher must fall back to window.__GLOBALS for top-level consts")
+
+    literals = {"true", "false", "null", "undefined"}
+    used = set()
+    for path in (REPO / "templates").rglob("*.html"):
+        html = _text(path).replace("&quot;", '"')
+        for spec in re.findall(r"data-call='(\{.*?\})'", html, re.S):
+            try:
+                data = json.loads(spec)
+            except json.JSONDecodeError:
+                continue
+            for token in data.get("a") or []:
+                if isinstance(token, dict) and "g" in token:
+                    used.add((path.name, str(token["g"])))
+
+    assert used, "no {\"g\": ...} tokens in markup — convention changed?"
+    missing = sorted(
+        (name, token) for name, token in used
+        if token not in published
+        and token not in literals
+        and not re.fullmatch(r"-?\d+(\.\d+)?", token))
+    assert not missing, (
+        "data-call global tokens are neither literals nor published on window: %s" % missing)

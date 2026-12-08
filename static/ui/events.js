@@ -18,7 +18,9 @@
  *        {"v": true}          the event            (inline `event`)
  *        {"p": "value"}       el.value / el.checked / ...
  *        {"d": "src"}         el.dataset.src      (data-src="...")
- *        {"g": "NAME"}        window.NAME, else the string NAME
+ *        {"g": "NAME"}        true/false/null/number literals, else window.NAME,
+ *                             else window.__GLOBALS[NAME] (page scripts publish
+ *                             top-level const bindings there), else the string
  *
  *      Modifiers: "stop" (stopPropagation), "prevent" (preventDefault),
  *      "ifTarget" (run only when the event target is the element, the old
@@ -59,8 +61,20 @@
     if ('e' in token) return el;
     if ('v' in token) return ev;
     if ('g' in token) {
-      var gval = window[token.g];
-      return typeof gval === 'undefined' ? token.g : gval;
+      var gname = token.g;
+      // Literals written as bare words in the markup.
+      if (gname === 'true') return true;
+      if (gname === 'false') return false;
+      if (gname === 'null') return null;
+      if (gname === 'undefined') return undefined;
+      if (/^-?\d+(\.\d+)?$/.test(gname)) return Number(gname);
+      var gval = window[gname];
+      if (typeof gval !== 'undefined') return gval;
+      // Top-level const/let bindings never land on window; page scripts
+      // publish those through window.__GLOBALS.
+      var reg = window.__GLOBALS;
+      if (reg && typeof reg[gname] !== 'undefined') return reg[gname];
+      return gname;
     }
 
     // Node source: this / this.parentElement / closest(sel) / #id, then an

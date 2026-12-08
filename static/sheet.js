@@ -315,6 +315,18 @@ const ALL_DAMAGE_TYPES = [
 ];
 const ALL_CONDITIONS = window.DND_CONDITIONS.names;
 
+/* Top-level `const` bindings are NOT properties of window, so markup that
+   asks the delegator for {"g":"ALL_WEAPON_PROFS"} would get the literal string
+   back. Publish them once here. */
+window.__GLOBALS = Object.assign(window.__GLOBALS || {}, {
+  ALL_ARMOR_PROFS: ALL_ARMOR_PROFS,
+  ALL_WEAPON_PROFS: ALL_WEAPON_PROFS,
+  ALL_TOOL_PROFS: ALL_TOOL_PROFS,
+  ALL_LANGUAGES: ALL_LANGUAGES,
+  ALL_DAMAGE_TYPES: ALL_DAMAGE_TYPES,
+  ALL_CONDITIONS: ALL_CONDITIONS
+});
+
 /* Every sheet write goes POST /api/character/<id>/<path>. This keeps that URL
    shape in one place and hands the request to the shared api() helper in
    static/ui/api.js (CSRF header, JSON body, throws with the server message). */
