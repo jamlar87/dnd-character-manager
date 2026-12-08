@@ -21,12 +21,12 @@ function buildNpcToCharacter(npcId, npcName) {
       }
       document.getElementById('cbTitle').textContent = '❌ Build Failed';
       document.getElementById('cbBody').innerHTML = `<p style="color:var(--danger)">${result.error || 'Unknown error'}</p>
-        <button class="btn btn-outline" onclick="closeModal('charBuilderModal')">Close</button>`;
+        <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"charBuilderModal"}]}'>Close</button>`;
     })
     .catch(err => {
       document.getElementById('cbTitle').textContent = '❌ Error';
       document.getElementById('cbBody').innerHTML = `<p style="color:var(--danger)">${err}</p>
-        <button class="btn btn-outline" onclick="closeModal('charBuilderModal')">Close</button>`;
+        <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"charBuilderModal"}]}'>Close</button>`;
     });
 }
 
@@ -90,7 +90,7 @@ function cbRenderGap(g, npcData, currentValue) {
         : ['Barbarian','Bard','Cleric','Druid','Fighter','Monk','Paladin','Ranger','Rogue','Sorcerer','Warlock','Wizard'];
       let cur = val || (isRace ? npcData.race : npcData.class_name) || '';
       if (!phbOptions.includes(cur)) cur = '';
-      html += `<select class="cb-picker" onchange="cbSetGap('${g.field}', this.value)">
+      html += `<select class="cb-picker" data-action="cbSetGap" data-field="${g.field}" data-call='{"a":[{"d":"field"},{"p":"value"}]}'>
         <option value="">— Pick —</option>
         ${phbOptions.map(o => `<option value="${o}" ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}
       </select>`;
@@ -98,7 +98,7 @@ function cbRenderGap(g, npcData, currentValue) {
     }
     case 'subrace_picker': {
       const subs = g.options || [];
-      html += `<select class="cb-picker" onchange="cbSetGap('subrace', this.value)">
+      html += `<select class="cb-picker" data-action="cbSetGap" data-field="subrace" data-call='{"a":[{"d":"field"},{"p":"value"}]}'>
         <option value="">— None —</option>
         ${subs.map(s => `<option value="${s}">${s}</option>`).join('')}
       </select>`;
@@ -106,7 +106,7 @@ function cbRenderGap(g, npcData, currentValue) {
     }
     case 'subclass_picker': {
       const scOpts = g.options || [];
-      html += `<select class="cb-picker" onchange="cbSetGap('subclass', this.value)">
+      html += `<select class="cb-picker" data-action="cbSetGap" data-field="subclass" data-call='{"a":[{"d":"field"},{"p":"value"}]}'>
         <option value="">— Skip (no subclass) —</option>
         ${scOpts.map(s => `<option value="${s}">${s}</option>`).join('')}
       </select>`;
@@ -115,7 +115,7 @@ function cbRenderGap(g, npcData, currentValue) {
     case 'ability_input': {
       html += `<div class="cb-stat-box"><div class="cb-stat-lbl">${g.label}</div>
         <input type="number" min="3" max="20" value="${val || 10}"
-          onchange="cbSetGap('${g.field}', this.value)">
+          data-action="cbSetGap" data-field="${g.field}" data-call='{"a":[{"d":"field"},{"p":"value"}]}'>
         <div class="cb-gap-note">Standard Array: 15,14,13,12,10,8</div>
       </div>`;
       break;
@@ -124,13 +124,13 @@ function cbRenderGap(g, npcData, currentValue) {
       const abilities = ['strength','dexterity','constitution','intelligence','wisdom','charisma'];
       html += `<div style="display:flex;flex-wrap:wrap;gap:0.3rem">
         ${abilities.map(a => `<label style="font-size:0.8rem;cursor:pointer;background:var(--bg);padding:0.2rem 0.5rem;border-radius:4px;border:1px solid var(--border)">
-          <input type="checkbox" value="${a}" onchange="cbUpdateAsiPicks()"> ${a.slice(0,3).toUpperCase()}
+          <input type="checkbox" value="${a}" data-action="cbUpdateAsiPicks"> ${a.slice(0,3).toUpperCase()}
         </label>`).join('')}
       </div>`;
       break;
     }
     default:
-      html += `<input class="cb-picker" type="text" value="${val}" onchange="cbSetGap('${g.field}', this.value)">`;
+      html += `<input class="cb-picker" type="text" value="${val}" data-action="cbSetGap" data-field="${g.field}" data-call='{"a":[{"d":"field"},{"p":"value"}]}'>`;
   }
   html += '</div>';
   return html;
@@ -180,13 +180,13 @@ function cbBuild() {
       } else {
         document.getElementById('cbTitle').textContent = '❌ Build Failed';
         document.getElementById('cbBody').innerHTML = `<p style="color:var(--danger)">${result.error || 'Unknown error'}</p>
-          <button class="btn btn-outline" onclick="closeModal('charBuilderModal')">Close</button>`;
+          <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"charBuilderModal"}]}'>Close</button>`;
       }
     })
     .catch(err => {
       document.getElementById('cbTitle').textContent = '❌ Error';
       document.getElementById('cbBody').innerHTML = `<p style="color:var(--danger)">${err}</p>
-        <button class="btn btn-outline" onclick="closeModal('charBuilderModal')">Close</button>`;
+        <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"charBuilderModal"}]}'>Close</button>`;
     });
 }
 
@@ -199,7 +199,7 @@ function cbShowSuccess(charId, name) {
       <p style="color:var(--text-muted)">Successfully built as a full character!</p>
       <div style="display:flex;gap:0.5rem;justify-content:center;margin-top:1rem">
         <button class="btn btn-primary" data-char-action="previewCharSheet" data-char-id="${Number(charId)}" data-char-name="${dmEsc(name)}">📋 View Sheet</button>
-        <button class="btn btn-outline" onclick="closeModal('charBuilderModal')">Close</button>
+        <button class="btn btn-outline" data-action="closeModal" data-call='{"a":[{"s":"charBuilderModal"}]}'>Close</button>
       </div>
     </div>`;
 }

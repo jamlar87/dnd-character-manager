@@ -93,10 +93,15 @@ class TestItemPickerArt:
     def test_picker_tile_sits_inside_the_click_target(self, sheet_js):
         """Clicking the thumbnail must select the item, not do nothing."""
         body = _fn_body(sheet_js, "renderPickerResults")
-        select_at = body.index("selectPickerItem(")
+        # The pick handler is delegated (CSP: no inline onclick), so the row
+        # carries data-action="selectPickerItem" instead of a call literal.
+        # Either form must be emitted on the wrapper, before the tile.
+        m = re.search(r'selectPickerItem(?:\(|"|\')', body)
+        assert m, "picker rows carry no selectPickerItem handler at all"
+        select_at = m.start()
         tile_at = body.index("charPortraitTile(")
         assert select_at < tile_at, (
-            "the tile must be inside the element carrying the selectPickerItem() "
+            "the tile must be inside the element carrying the selectPickerItem "
             "handler; as a sibling of it a click on the art is a dead zone")
 
 
