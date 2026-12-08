@@ -154,7 +154,7 @@ function renderLuClassPick(el) {
   for (const [clsName, clsLvl] of Object.entries(cl)) {
     const checked = luClassToLevel === clsName;
     html += `<label style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer">
-      <input type="radio" name="lu-class" value="${clsName}" ${checked ? 'checked' : ''} onchange="luClassToLevel=this.value">
+      <input type="radio" name="lu-class" value="${clsName}" ${checked ? 'checked' : ''} data-action="setLuClassToLevel">
       <strong>${clsName}</strong>
       <span style="font-size:0.75rem;color:var(--text-muted)">Lv ${clsLvl} → Lv ${clsLvl + 1}</span>
     </label>`;
@@ -174,7 +174,7 @@ function renderLuClassPick(el) {
       eligible.forEach(opt => {
         const checked = luClassToLevel === opt.class;
         html += `<label style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer">
-          <input type="radio" name="lu-class" value="${opt.class}" ${checked ? 'checked' : ''} onchange="luClassToLevel=this.value">
+          <input type="radio" name="lu-class" value="${opt.class}" ${checked ? 'checked' : ''} data-action="setLuClassToLevel">
           <strong>${opt.class}</strong>
           <span style="font-size:0.7rem;color:var(--accent)">(new)</span>
         </label>`;
@@ -217,7 +217,7 @@ function renderLuHP(el) {
     else label = `I Rolled My Own`;
     const checked = luChoices.hp === opt || (!luChoices.hp && opt === 'average');
     html += `<label style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer">
-      <input type="radio" name="lu-hp" value="${opt}" ${checked ? 'checked' : ''} onchange="onHPChoice(this.value)">
+      <input type="radio" name="lu-hp" value="${opt}" ${checked ? 'checked' : ''} data-action="onHPChoice" data-call='{"a":[{"p":"value"}]}'>
       <span>${label}</span>
     </label>`;
     if (opt === 'custom') {
@@ -225,7 +225,7 @@ function renderLuHP(el) {
         <span style="font-size:0.85rem;color:var(--text-muted)">Roll result:</span>
         <input type="number" id="lu-hp-custom" value="${luChoices.hp_custom || ''}" placeholder="e.g. 7"
           style="width:80px;padding:0.3rem 0.5rem;background:var(--bg);border:1px solid var(--accent);border-radius:4px;color:var(--text);font-size:0.85rem"
-          oninput="luChoices.hp_custom=this.value">
+          data-action="setLuHpCustom">
         <span style="font-size:0.75rem;color:var(--text-muted)">+ CON = ${luChoices.hp_custom ? parseInt(luChoices.hp_custom) + (d.hp.con_mod || 0) : '?'}</span>
       </div>`;
     }
@@ -256,7 +256,7 @@ function renderLuASI(el) {
   // Option 1: +2 to one
   html += `<div style="margin-bottom:1rem">
     <label style="font-weight:600;display:block;margin-bottom:0.3rem">+2 to one ability:</label>
-    <select id="lu-asi-plus2" onchange="luChoices.asi = {[this.value]: 2}" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+    <select id="lu-asi-plus2" data-action="setLuAsiPlus2" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
       <option value="">— Choose —</option>`;
   for (const [a, v] of Object.entries(d.abilities)) {
     const capped = (d.would_exceed_20 || d.max_20).includes(a);
@@ -271,7 +271,7 @@ function renderLuASI(el) {
   html += `<div style="margin-bottom:1rem">
     <label style="font-weight:600;display:block;margin-bottom:0.3rem">+1 to two abilities:</label>
     <div style="display:flex;gap:0.5rem">`;
-  html += `<select id="lu-asi-plus1a" onchange="updateASIplus1()" style="flex:1;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+  html += `<select id="lu-asi-plus1a" data-action="updateASIplus1" style="flex:1;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
     <option value="">— A —</option>`;
   for (const [a, v] of Object.entries(d.abilities)) {
     const capped = d.max_20.includes(a);
@@ -281,7 +281,7 @@ function renderLuASI(el) {
     html += `<option value="${a}"${disabled ? ' disabled' : ''}>${a} (${v} → ${v+1})${tag ? ' ' + tag : ''}</option>`;
   }
   html += `</select>`;
-  html += `<select id="lu-asi-plus1b" onchange="updateASIplus1()" style="flex:1;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+  html += `<select id="lu-asi-plus1b" data-action="updateASIplus1" style="flex:1;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
     <option value="">— B —</option>`;
   for (const [a, v] of Object.entries(d.abilities)) {
     const capped = d.max_20.includes(a);
@@ -296,14 +296,14 @@ function renderLuASI(el) {
   if (feats.length) {
     html += `<div style="margin-bottom:1rem">
       <label style="font-weight:600;display:block;margin-bottom:0.3rem">Or pick a Feat (${feats.filter(f=>f.eligible).length} eligible, ${feats.length} total):</label>
-      <input id="lu-feat-search" placeholder="Filter feats..." oninput="filterLuFeats()" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--accent);border-radius:6px;color:var(--text);margin-bottom:0.4rem">
+      <input id="lu-feat-search" placeholder="Filter feats..." data-action="filterLuFeats" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--accent);border-radius:6px;color:var(--text);margin-bottom:0.4rem">
       <div id="lu-feat-list" style="max-height:250px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:0.3rem">`;
     feats.forEach(f => {
       const sel = luChoices.asi === 'feat:' + f.key;
       const inel = !f.eligible;
       const shortDesc = (f.desc || '').replace(/<\/?[^>]+(>|$)/g,'').substring(0, 140);
       html += `<div class="lu-feat-card" data-key="${f.key}" data-eligible="${f.eligible}" style="cursor:${inel?'not-allowed':'pointer'};padding:0.4rem 0.5rem;margin:0.15rem 0;border:1px solid ${sel?'var(--accent)':inel?'var(--border)':'var(--border)'};border-radius:6px;font-size:0.8rem;opacity:${inel?'0.5':'1'};background:${sel?'var(--accent2)':'var(--bg)'}"
-        ${inel ? '' : `onclick="selectLuFeat('${f.key}')"`}>
+        ${inel ? '' : 'data-action="pickLuFeat"'}>
         <strong style="color:${inel?'var(--text-muted)':sel?'var(--accent)':'var(--text)'}">${sel?'✓ ':''}${f.name}</strong>
         ${f.prereq ? `<span style="font-size:0.7rem;color:var(--warn)"> [${f.prereq}]</span>` : ''}
         ${inel ? `<span style="font-size:0.7rem;color:var(--danger)"> — ${f.reason}</span>` : ''}
@@ -350,7 +350,7 @@ function selectLuFeat(key) {
   const asiEl = document.getElementById('lu-feat-asi-choice');
   if (feat.asi && feat.asi.choices) {
     let asiHtml = `<label style="font-weight:600;display:block;margin-bottom:0.3rem;font-size:0.85rem">+${feat.asi.amount} to:</label>
-      <select id="lu-feat-asi" onchange="luChoices.feat_asi_choice=this.value" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
+      <select id="lu-feat-asi" data-action="setLuFeatAsi" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">
         <option value="">— Choose —</option>`;
     feat.asi.choices.forEach(a => { asiHtml += `<option value="${a}">${a}</option>`; });
     asiHtml += '</select>';
@@ -379,7 +379,7 @@ function renderLuExpertise(el) {
   html += '<div style="display:flex;flex-wrap:wrap;gap:0.4rem">';
   options.forEach(opt => {
     const sel = picks.includes(opt);
-    html += `<span class="chip${sel ? ' selected' : ''}" onclick="toggleLuExp(this, '${opt.replace(/'/g, "\\'")}')">${opt}</span>`;
+    html += `<span class="chip${sel ? ' selected' : ''}" data-action="toggleLuExp" data-opt="${luAttr(opt)}" data-call='{"a":[{"e":true},{"d":"opt"}]}'>${opt}</span>`;
   });
   html += '</div>';
   html += `<p style="font-size:0.75rem;text-align:right;margin-top:0.4rem">${picks.length} / ${count} selected</p>`;
@@ -392,7 +392,7 @@ function renderLuFightingStyle(el) {
   html += '<div>';
   fs.options.forEach(opt => {
     const sel = luChoices.fighting_style === opt.key;
-    html += `<div class="card" style="cursor:pointer;padding:0.6rem 0.8rem;margin-bottom:0.4rem;border:1px solid ${sel ? 'var(--accent)' : 'var(--border)'};border-radius:6px;transition:border-color 0.15s" onclick="pickLuFightingStyle('${opt.key}')">
+    html += `<div class="card" style="cursor:pointer;padding:0.6rem 0.8rem;margin-bottom:0.4rem;border:1px solid ${sel ? 'var(--accent)' : 'var(--border)'};border-radius:6px;transition:border-color 0.15s" data-action="pickLuFightingStyle" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'>
       <strong>${opt.name}</strong><br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -415,7 +415,7 @@ function renderLuMetamagic(el) {
       const disabled = meta.existing.includes(opt.key);
       const atLimit = !sel && picked >= count;
       html += `<div class="card" style="cursor:${(disabled||atLimit)?'not-allowed':'pointer'};padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px;opacity:${(disabled||atLimit)?'0.4':'1'}"
-        ${(disabled||atLimit)?'':`onclick="toggleLuMetamagic('${lvl}','${opt.key}')"`}>
+        ${(disabled||atLimit)?'':`data-action="toggleLuMetamagic" data-lvl="${lvl}" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"lvl"},{"d":"key"}]}'`}>
         <strong>${opt.name}</strong>${disabled?' <span style="font-size:0.7rem;color:var(--text-muted)">(already known)</span>':''}${atLimit?' <span style="font-size:0.7rem;color:var(--text-muted)">(max reached)</span>':''}<br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
       </div>`;
     });
@@ -442,7 +442,7 @@ function renderLuInvocations(el) {
     const sel = luChoices.invocations.includes(opt.key);
     const has = inv.existing.includes(opt.key);
     html += `<div class="card" style="cursor:${has?'not-allowed':'pointer'};padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px;opacity:${has?'0.4':'1'}"
-      ${has?'':`onclick="toggleLuInvocation('${opt.key}')"`}>
+      ${has?'':`data-action="toggleLuInvocation" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'`}>
       <strong>${opt.name}</strong>${opt.prereq?` <span style="font-size:0.65rem;color:var(--text-muted)">(req: ${opt.prereq})</span>`:''}${has?' <span style="font-size:0.7rem;color:var(--text-muted)">(already known)</span>':''}<br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -463,7 +463,7 @@ function renderLuPactBoon(el) {
   let html = `<div><p style="font-weight:600;margin-bottom:0.5rem">📋 Choose your Pact Boon (Warlock L${pb.level})</p>`;
   pb.options.forEach(opt => {
     const sel = luChoices.pact_boon === opt.key;
-    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" onclick="luChoices.pact_boon='${opt.key}';renderLevelUpStep()">
+    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" data-action="pickLuPactBoon" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'>
       <strong>${opt.name}</strong><br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -480,7 +480,7 @@ function renderLuManeuvers(el) {
     const sel = luChoices.maneuvers.includes(opt.key);
     const has = man.existing.includes(opt.key);
     html += `<div class="card" style="cursor:${has?'not-allowed':'pointer'};padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px;opacity:${has?'0.4':'1'}"
-      ${has?'':`onclick="toggleLuManeuver('${opt.key}')"`}>
+      ${has?'':`data-action="toggleLuManeuver" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'`}>
       <strong>${opt.name}</strong>${has?' <span style="font-size:0.7rem;color:var(--text-muted)">(already known)</span>':''}<br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -504,11 +504,11 @@ function renderLuMagicalSecrets(el) {
     const count = ms.picks_per_level[String(lvl)] || 2;
     html += `<p style="font-weight:600;margin-bottom:0.3rem">🎭 Bard L${lvl}: Pick ${count} spell${count>1?'s':''} from any class list</p>`;
   });
-  html += `<input id="ms-search" placeholder="Search spells..." style="width:100%;padding:0.3rem;margin-bottom:0.4rem;background:var(--bg);border:1px solid var(--accent);border-radius:4px;color:var(--text)" oninput="document.querySelectorAll('#ms-options .ms-opt').forEach(d=>{d.style.display=d.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none'})">`;
+  html += `<input id="ms-search" placeholder="Search spells..." style="width:100%;padding:0.3rem;margin-bottom:0.4rem;background:var(--bg);border:1px solid var(--accent);border-radius:4px;color:var(--text)" data-action="filterMsOptions">`;
   html += '<div id="ms-options" style="max-height:250px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:0.3rem">';
   ms.options.slice(0,100).forEach(opt => {
     const sel = luChoices.magical_secrets.includes(opt.key);
-    html += `<div class="ms-opt card" style="cursor:pointer;padding:0.3rem 0.5rem;margin:0.15rem 0;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:4px;font-size:0.8rem" onclick="toggleLuMagicalSecret('${opt.key.replace(/'/g,"\'")}')">
+    html += `<div class="ms-opt card" style="cursor:pointer;padding:0.3rem 0.5rem;margin:0.15rem 0;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:4px;font-size:0.8rem" data-action="toggleLuMagicalSecret" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'>
       <strong>${opt.name}</strong> <span style="color:var(--text-muted)">${opt.class} ${opt.level}</span>
     </div>`;
   });
@@ -534,7 +534,7 @@ function renderLuTotemSpirit(el) {
     html += `<p style="font-weight:600;margin:0.5rem 0 0.25rem">🐻 ${label} (L${lvl}): Pick your spirit animal</p>`;
     tot.options.forEach(opt => {
       const sel = luChoices.totem_spirits[String(lvl)] === opt.key;
-      html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" onclick="luChoices.totem_spirits['${lvl}']='${opt.key}';renderLevelUpStep()">
+      html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" data-action="pickLuTotemSpirit" data-lvl="${lvl}" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"lvl"},{"d":"key"}]}'>
         <strong>${opt.name}</strong><br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
       </div>`;
     });
@@ -549,7 +549,7 @@ function renderLuHuntersPrey(el) {
   let html = `<div><p style="font-weight:600;margin-bottom:0.5rem">🏹 Choose your Hunter's Prey (Ranger Hunter L${hp.level})</p>`;
   hp.options.forEach(opt => {
     const sel = luChoices.hunters_prey === opt.key;
-    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" onclick="luChoices.hunters_prey='${opt.key}';renderLevelUpStep()">
+    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" data-action="pickLuHuntersPrey" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'>
       <strong>${opt.name}</strong><br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -565,7 +565,7 @@ function renderLuFavoredEnemy(el) {
   fe.options.forEach(opt => {
     const sel = luChoices.favored_enemies.includes(opt.key);
     const already = fe.existing && fe.existing.includes(opt.key);
-    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':already?'var(--text-muted)':'var(--border)'};border-radius:6px;opacity:${already?'0.5':'1'}" onclick="toggleLuFavoredEnemy('${opt.key.replace(/'/g, "\\\\'")}')">
+    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':already?'var(--text-muted)':'var(--border)'};border-radius:6px;opacity:${already?'0.5':'1'}" data-action="toggleLuFavoredEnemy" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'>
       <strong>${opt.name}</strong>${already?' <span style="font-size:0.7rem;color:var(--text-muted)">(already chosen)</span>':''}<br><span style="font-size:0.75rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -588,7 +588,7 @@ function renderLuFavoredTerrain(el) {
   ft.options.forEach(opt => {
     const sel = luChoices.favored_terrains.includes(opt.key);
     const already = ft.existing && ft.existing.includes(opt.key);
-    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':already?'var(--text-muted)':'var(--border)'};border-radius:6px;opacity:${already?'0.5':'1'}" onclick="toggleLuFavoredTerrain('${opt.key.replace(/'/g, "\\\\'")}')">
+    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':already?'var(--text-muted)':'var(--border)'};border-radius:6px;opacity:${already?'0.5':'1'}" data-action="toggleLuFavoredTerrain" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'>
       <strong>${opt.name}</strong>${already?' <span style="font-size:0.7rem;color:var(--text-muted)">(already chosen)</span>':''}<br><span style="font-size:0.75rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -610,7 +610,7 @@ function renderLuInfusions(el) {
   let html = `<div><p style="font-weight:600;margin-bottom:0.5rem">🔧 Pick ${inf.total_known} Infusions (Artificer L${inf.level})</p>`;
   inf.options.forEach(opt => {
     const sel = luChoices.infusions.includes(opt.key);
-    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" onclick="toggleLuInfusion('${opt.key}')">
+    html += `<div class="card" style="cursor:pointer;padding:0.5rem 0.7rem;margin-bottom:0.3rem;border:1px solid ${sel?'var(--accent)':'var(--border)'};border-radius:6px" data-action="toggleLuInfusion" data-key="${luAttr(opt.key)}" data-call='{"a":[{"d":"key"}]}'>
       <strong>${opt.name}</strong><br><span style="font-size:0.8rem;color:var(--text-muted)">${opt.desc}</span>
     </div>`;
   });
@@ -633,7 +633,7 @@ function renderLuSubclass(el) {
   sc.options.forEach(opt => {
     const desc = (sc.descriptions && sc.descriptions[opt]) || '';
     html += `<label style="display:flex;align-items:flex-start;gap:0.5rem;padding:0.6rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer">
-      <input type="radio" name="lu-subclass" value="${opt}" onchange="luChoices.subclass=this.value" style="margin-top:0.15rem;flex-shrink:0">
+      <input type="radio" name="lu-subclass" value="${opt}" data-action="setLuSubclass" style="margin-top:0.15rem;flex-shrink:0">
       <div>
         <strong>${opt}</strong>
         ${desc ? `<p style="margin:0.25rem 0 0 0;font-size:0.8rem;color:var(--text-muted);line-height:1.4">${desc}</p>` : ''}
@@ -665,7 +665,7 @@ function renderLuSubclassBonus(el) {
     const isSel = selected.includes(opt);
     const atMax = selected.length >= bonus.count && !isSel;
     html += `<label style="display:inline-block;padding:0.3rem 0.6rem;background:${isSel ? 'var(--accent2)' : 'var(--bg)'};border:1px solid var(--border);border-radius:4px;font-size:0.8rem;cursor:${atMax ? 'not-allowed' : 'pointer'};opacity:${atMax ? '0.5' : '1'}"
-      onclick="event.preventDefault();toggleLuBonus(this,${bonus.count})" data-opt="${opt}">
+      data-action="toggleLuBonus" data-count="${bonus.count}" data-call='{"prevent":true,"a":[{"e":true},{"d":"count","int":true}]}' data-opt="${opt}">
       ${isSel ? '✅ ' : ''}${opt}
     </label>`;
   });
@@ -729,8 +729,8 @@ function renderLuSpells(el) {
     // Search input
     html += `<input id="lu-spell-search" type="text" placeholder="Search spells..." 
       style="width:100%;padding:0.4rem 0.6rem;background:var(--bg);border:1px solid var(--accent);border-radius:6px;color:var(--text);font-size:0.85rem;outline:none;margin-bottom:0.4rem"
-      oninput="filterLuSpells()">`;
-    html += `<label style="display:flex;align-items:center;gap:0.3rem;font-size:0.68rem;color:${_coreOnly?'var(--accent)':'var(--text-muted)'};cursor:pointer;user-select:none;margin-bottom:0.4rem" onclick="event.stopPropagation();_coreOnly=!_coreOnly;document.getElementById('lu-core-box').textContent=_coreOnly?'☑':'☐';this.style.color=_coreOnly?'var(--accent)':'var(--text-muted)';filterLuSpells();return false">
+      data-action="filterLuSpells">`;
+    html += `<label style="display:flex;align-items:center;gap:0.3rem;font-size:0.68rem;color:${_coreOnly?'var(--accent)':'var(--text-muted)'};cursor:pointer;user-select:none;margin-bottom:0.4rem" data-action="toggleLuCoreOnly">
       <span id="lu-core-box" style="display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-radius:3px;text-align:center;line-height:12px;font-size:10px;background:var(--bg)">${_coreOnly ? '☑' : '☐'}</span>
       Core content only
     </label>`;
@@ -847,9 +847,9 @@ function filterLuSpells() {
     let rangeText = s.range || 'Self';
     let durText = s.duration || 'Instantaneous';
     return `<div style="border-bottom:1px solid var(--border);${bg}">
-      <div onclick="const b=document.getElementById('${uid}');b.style.display=b.style.display==='none'?'block':'none'" 
+      <div data-action="toggleLuSpellDesc" data-target="${uid}"
         style="padding:0.35rem 0.5rem;cursor:pointer;font-size:0.82rem;display:flex;align-items:center;gap:0.3rem;flex-wrap:wrap">
-        <span style="font-size:0.8rem;width:1.2em;text-align:center;flex-shrink:0" onclick="event.stopPropagation();toggleLuSpell('${s.name.replace(/'/g,"\\'")}', ${s.level})">${isSelected ? '\u2705' : '\u2610'}</span>
+        <span style="font-size:0.8rem;width:1.2em;text-align:center;flex-shrink:0" data-action="toggleLuSpell" data-name="${luAttr(s.name)}" data-level="${s.level}" data-call='{"stop":true,"a":[{"d":"name"},{"d":"level","int":true}]}'>${isSelected ? '\u2705' : '\u2610'}</span>
         <strong style="flex:1 1 auto;min-width:8ch;overflow-wrap:break-word;word-break:break-word">${s.name}</strong>
         ${lvlBadge}
         ${diceBadge}
@@ -931,7 +931,7 @@ function renderLuSelected() {
     }
     return `<div style="display:flex;align-items:center;gap:0.25rem;padding:0.2rem 0.4rem;background:rgba(99,102,241,0.12);border:1px solid var(--accent2);border-radius:4px;font-size:0.78rem">
       <strong>${s.name}</strong> ${lvlBadge} ${diceBadge}
-      <button onclick="event.stopPropagation();toggleLuSpell('${s.name.replace(/'/g,"\\'")}',${s.level})" 
+      <button data-action="toggleLuSpell" data-name="${luAttr(s.name)}" data-level="${s.level}" data-call='{"stop":true,"a":[{"d":"name"},{"d":"level","int":true}]}'
         style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.7rem;padding:0;line-height:1">\u2715</button>
     </div>`;
   }).join('');
@@ -1022,3 +1022,45 @@ async function applyLevelUp() {
   }
 }
 
+
+// ── Level-up: delegated handlers (no inline on* attributes, CSP-safe) ──
+function luAttr(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function setLuClassToLevel(el) { luClassToLevel = el.value; }
+function setLuHpCustom(el) { luChoices.hp_custom = el.value; }
+function setLuAsiPlus2(el) { luChoices.asi = { [el.value]: 2 }; }
+function setLuFeatAsi(el) { luChoices.feat_asi_choice = el.value; }
+function setLuSubclass(el) { luChoices.subclass = el.value; }
+function pickLuFeat(el) {
+  const key = el.dataset.key;
+  if (key) selectLuFeat(key);
+}
+function pickLuPactBoon(key) { luChoices.pact_boon = key; renderLevelUpStep(); }
+function pickLuTotemSpirit(lvl, key) {
+  if (!luChoices.totem_spirits) luChoices.totem_spirits = {};
+  luChoices.totem_spirits[lvl] = key;
+  renderLevelUpStep();
+}
+function pickLuHuntersPrey(key) { luChoices.hunters_prey = key; renderLevelUpStep(); }
+function toggleLuCoreOnly(el) {
+  _coreOnly = !_coreOnly;
+  const box = document.getElementById('lu-core-box');
+  if (box) box.textContent = _coreOnly ? '\u2611' : '\u2610';
+  if (el) el.style.color = _coreOnly ? 'var(--accent)' : 'var(--text-muted)';
+  filterLuSpells();
+}
+function filterMsOptions(el) {
+  const q = (el.value || '').toLowerCase();
+  document.querySelectorAll('#ms-options .ms-opt').forEach(d => {
+    d.style.display = d.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function toggleLuSpellDesc(el) {
+  const id = el.dataset.target;
+  const b = id ? document.getElementById(id) : null;
+  if (!b) return;
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+}

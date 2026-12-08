@@ -36,9 +36,10 @@ _HANDLER_ATTR = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
 _HANDLER_IN_JS = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
                             r"mouseover|mouseout|focus|blur|load|error)\s*=\\?[\"']")
 
-# Measured Dec 2026: 298 across 32 files, 262 after sheet/inventory-ui.js.
+# Measured Dec 2026: 298 across 32 files, 262 after sheet/inventory-ui.js,
+# 246 after sheet/status.js, 220 after sheet/levelup.js.
 # Lower this as files migrate.
-_JS_BUDGET = 246
+_JS_BUDGET = 220
 
 
 def _template_hits():
