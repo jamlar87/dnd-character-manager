@@ -345,7 +345,7 @@ function _srcBadge(src, slug) {
   const short = _shortSrc(src);
   const safeSrc = src.replace(/'/g, "\\\\'");
   const safeSlug = slug ? slug.replace(/'/g, "\\\\'") : '';
-  return `<span class="src-badge" onclick="openSourceRef(this.dataset.src, this.dataset.slug)" data-src="${src}" data-slug="${slug||''}" title="Click to open ${src}">📚 ${short}</span>`;
+  return `<span class="src-badge" data-action="openSourceRef" data-call='{"a":[{"d":"src"},{"d":"slug"}]}' data-src="${src}" data-slug="${slug||''}" title="Click to open ${src}">📚 ${short}</span>`;
 }
 
 // openSourceRef() lives in static/ui/source_ref.js.

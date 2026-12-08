@@ -6,7 +6,7 @@ function buildAbilities() {
     const mod = Math.floor((val - 10) / 2);
     const modStr = mod >= 0 ? '+' + mod : '' + mod;
     return `
-    <div class="ability-box clickable" data-ability="${a}" onclick="showAbilityEditor('${a}')">
+    <div class="ability-box clickable" data-ability="${a}" data-action="showAbilityEditor" data-call='{"a":[{"d":"ability"}]}'>
       <div class="abl">${a.slice(0,3).toUpperCase()}</div>
       <div class="val" id="ab-val-${a}">${val}</div>
       <div class="abl" style="font-size:0.7rem;margin-top:0.1rem" id="ab-mod-${a}">${modStr}</div>
@@ -111,7 +111,7 @@ function updateAsiPreview() {
     he.style.display = 'block';
     document.getElementById('halfelf-grid').innerHTML = ABILITIES.filter(a => a !== 'charisma').map(a => `
       <label class="option-card" style="cursor:pointer">
-        <input type="checkbox" onchange="toggleAsiPick('${a}', this.checked)" style="pointer-events:none">
+        <input type="checkbox" data-asi="${a}" data-call='{"a":[{"d":"asi"},{"p":"checked"}]}' data-action-map='{"change":"toggleAsiPick"}' style="pointer-events:none">
         ${a.slice(0,3).toUpperCase()} +1
       </label>`).join('');
   } else { he.style.display = 'none'; }
@@ -123,7 +123,7 @@ function updateAsiPreview() {
     document.getElementById('flex-asi-label').textContent = `${state.race}: +2 to one ability of your choice`;
     document.getElementById('customlineage-grid').innerHTML = ABILITIES.map(a => `
       <label class="option-card" style="cursor:pointer">
-        <input type="radio" name="cl-asi" value="${a}" onchange="setLineageAsi('${a}')" style="pointer-events:none">
+        <input type="radio" name="cl-asi" value="${a}" data-call='{"a":[{"p":"value"}]}' data-action-map='{"change":"setLineageAsi"}' style="pointer-events:none">
         ${a.slice(0,3).toUpperCase()} +2
       </label>`).join('');
   } else { cl.style.display = 'none'; }
@@ -207,7 +207,7 @@ function renderMpmmGrids() {
       <div class="grid-2">
         ${ABILITIES.filter(a => a === val || !rows.some(r => r.val === a)).map(a => `
           <label class="option-card" style="cursor:pointer">
-            <input type="radio" name="mpmm-asi-${slot}" value="${a}" ${val === a ? 'checked' : ''} onchange="setMpmmPick(${slot},'${a}')" style="pointer-events:none">
+            <input type="radio" name="mpmm-asi-${slot}" value="${a}" ${val === a ? 'checked' : ''} data-slot="${slot}" data-call='{"a":[{"d":"slot","int":true},{"p":"value"}]}' data-action-map='{"change":"setMpmmPick"}' style="pointer-events:none">
             ${a.slice(0,3).toUpperCase()} ${label}
           </label>`).join('')}
       </div>
