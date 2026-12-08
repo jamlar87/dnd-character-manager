@@ -40,9 +40,9 @@ async function openCampaign(id) {
         <p style="color:var(--text-muted);font-size:0.85rem">Party: L${liveLevel} · ${plural(liveSize, 'player')} · ${plural(chars.length, 'character')}</p>
       </div>
       <div style="display:flex;gap:0.3rem">
-        <button class="btn btn-outline btn-sm" onclick="editCampaignMeta(${camp.id})">Edit</button>
-        <button class="btn btn-outline btn-sm" onclick="addCampQuest(${camp.id})">+ Quest</button>
-        <button class="btn btn-outline btn-sm" onclick="addCampLocation(${camp.id})">+ Location</button>
+        <button class="btn btn-outline btn-sm" data-action="editCampaignMeta" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true}]}'>Edit</button>
+        <button class="btn btn-outline btn-sm" data-action="addCampQuest" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true}]}'>+ Quest</button>
+        <button class="btn btn-outline btn-sm" data-action="addCampLocation" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true}]}'>+ Location</button>
       </div>
     </div>`;
     if (camp.description) html += `<p style="margin-bottom:1rem">${camp.description}</p>`;
@@ -61,7 +61,7 @@ async function openCampaign(id) {
       }
     });
     html += `</select>
-          <button class="btn btn-primary btn-sm" onclick="addCharToCampaign(${camp.id})">+ Add</button>
+          <button class="btn btn-primary btn-sm" data-action="addCharToCampaign" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true}]}'>+ Add</button>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:0.3rem">`;
@@ -82,7 +82,7 @@ async function openCampaign(id) {
               <span class="badge badge-muted" style="font-size:0.65rem">${dmEsc(ch.status || 'active')}</span>
             </span>
             <button class="btn btn-outline btn-sm" data-char-action="previewCharSheet" data-char-id="${ch.id}" data-char-name="${dmEsc(ch.name)}" title="View sheet">📋</button>
-            <button class="btn btn-danger btn-sm" onclick="removeCharFromCampaign(${camp.id}, ${ch.id})">✕</button>
+            <button class="btn btn-danger btn-sm" data-action="removeCharFromCampaign" data-camp-id="${Number(camp.id)}" data-char-id="${Number(ch.id)}" data-call='{"a":[{"d":"camp-id","int":true},{"d":"char-id","int":true}]}'>✕</button>
           </div>
           <div style="display:flex;gap:0.75rem;margin-top:0.3rem;flex-wrap:wrap;align-items:center;font-size:0.8rem">
             <span><strong>HP</strong> ${ch.hp_current}/${ch.hp_max}${ch.temp_hp > 0 ? ' (+' + ch.temp_hp + ' temp)' : ''}</span>
@@ -116,7 +116,7 @@ async function openCampaign(id) {
     html += `<div style="margin-bottom:1rem">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
         <h4 style="margin:0">🧑 NPCs (${npcs.length})</h4>
-        <button class="btn btn-primary btn-sm" onclick="showNpcPicker(${camp.id})">+ Add NPC</button>
+        <button class="btn btn-primary btn-sm" data-action="showNpcPicker" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true}]}'>+ Add NPC</button>
       </div>
       <div id="npcPicker-${camp.id}" style="display:none;margin-bottom:0.5rem;max-height:300px;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:6px;padding:0.5rem">
         <div style="text-align:center;color:var(--text-muted);padding:1rem">Loading NPCs...</div>
@@ -134,7 +134,7 @@ async function openCampaign(id) {
               ${n.role ? '<span class="badge badge-muted" style="font-size:0.65rem">' + n.role + '</span>' : ''}
               ${n.alignment ? '<span style="font-size:0.75rem;color:var(--text-muted)">' + n.alignment + '</span>' : ''}
             </span>
-            <button class="btn btn-danger btn-sm" onclick="removeNpcFromCampaign(${camp.id}, ${n.id})">✕</button>
+            <button class="btn btn-danger btn-sm" data-action="removeNpcFromCampaign" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true},{"closest":"[data-npc-id]","d":"npc-id","int":true}]}'>✕</button>
           </div>
           <div style="display:flex;gap:0.75rem;margin-top:0.3rem;font-size:0.8rem;flex-wrap:wrap">
             <span><strong>HP</strong> ${n.hp_current || 0}/${n.hp_max || 0}</span>
@@ -143,7 +143,7 @@ async function openCampaign(id) {
           </div>
           <div style="margin-top:0.3rem">
             <textarea id="npcNotes-${camp.id}-${n.id}" rows="2" style="width:100%;padding:0.3rem 0.5rem;background:var(--card-bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.75rem;resize:vertical" placeholder="DM notes for this NPC…">${n.notes || ''}</textarea>
-            <button class="btn btn-outline btn-sm" style="margin-top:0.2rem;font-size:0.7rem" onclick="saveNpcNotes(${camp.id}, ${n.id}, 'npcNotes-${camp.id}-${n.id}')">💾 Save Notes</button>
+            <button class="btn btn-outline btn-sm" style="margin-top:0.2rem;font-size:0.7rem" data-action="saveNpcNotes" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true},{"closest":"[data-npc-id]","d":"npc-id","int":true},{"s":"npcNotes-${camp.id}-${n.id}"}]}'>💾 Save Notes</button>
           </div>
         </div>`;
       });
@@ -165,7 +165,7 @@ async function openCampaign(id) {
       quests.forEach((q, i) => {
         html += `<div class="camp-quest">
           <span>${q.name || 'Quest ' + (i+1)} ${q.status ? '<span class="badge badge-' + (q.status === 'completed' ? 'accent' : 'muted') + '">' + q.status + '</span>' : ''}</span>
-          <button class="btn btn-danger btn-sm" onclick="removeCampQuest(${camp.id}, ${i})">✕</button>
+          <button class="btn btn-danger btn-sm" data-action="removeCampQuest" data-camp-id="${Number(camp.id)}" data-idx="${Number(i)}" data-call='{"a":[{"d":"camp-id","int":true},{"d":"idx","int":true}]}'>✕</button>
         </div>`;
       });
     } else { html += '<p style="color:var(--text-muted);font-size:0.85rem">No quests yet</p>'; }
@@ -177,7 +177,7 @@ async function openCampaign(id) {
       locations.forEach((l, i) => {
         html += `<div class="camp-quest">
           <span>${l.name || 'Location ' + (i+1)}${l.type ? ' <span class="badge badge-muted">' + l.type + '</span>' : ''}</span>
-          <button class="btn btn-danger btn-sm" onclick="removeCampLocation(${camp.id}, ${i})">✕</button>
+          <button class="btn btn-danger btn-sm" data-action="removeCampLocation" data-camp-id="${Number(camp.id)}" data-idx="${Number(i)}" data-call='{"a":[{"d":"camp-id","int":true},{"d":"idx","int":true}]}'>✕</button>
         </div>`;
       });
     } else { html += '<p style="color:var(--text-muted);font-size:0.85rem">No locations yet</p>'; }
@@ -187,8 +187,8 @@ async function openCampaign(id) {
     html += `<h4>Campaign Notes</h4>
       <textarea id="campNotes" rows="4" style="width:100%;padding:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);margin-bottom:0.5rem">${camp.notes || ''}</textarea>
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <button class="btn btn-outline btn-sm" onclick="saveCampNotes(${camp.id})">Save Notes</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteCampaign(${camp.id});closeModal('campaignModal')">Delete Campaign</button>
+        <button class="btn btn-outline btn-sm" data-action="saveCampNotes" data-camp-id="${Number(camp.id)}" data-call='{"a":[{"d":"camp-id","int":true}]}'>Save Notes</button>
+        <button class="btn btn-danger btn-sm" data-action="deleteCampaign" data-camp-id="${Number(camp.id)}" data-call='{"calls":[{"n":"deleteCampaign","a":[{"d":"camp-id","int":true}]},{"n":"closeModal","a":[{"s":"campaignModal"}]}]}'>Delete Campaign</button>
       </div>`;
 
     document.getElementById('campaignDetail').innerHTML = html;
@@ -248,7 +248,7 @@ async function showNpcPicker(campId) {
           <span class="npc-badge ${isEnemy}" style="font-size:0.72rem">${n.is_enemy ? 'Enemy' : 'NPC'}</span>
           <span style="color:var(--text-muted)">${n.race}${n.class_name ? ' L' + n.level + ' ' + n.class_name : ''}${n.role ? ' · ' + n.role : ''}</span>
         </span>
-        <button class="btn btn-outline btn-sm" onclick="addNpcToCampaign(${n.id}, ${campId})">➕ Add</button>
+        <button class="btn btn-outline btn-sm" data-action="addNpcToCampaign" data-add-npc-id="${Number(n.id)}" data-camp-id="${Number(campId)}" data-call='{"a":[{"d":"add-npc-id","int":true},{"d":"camp-id","int":true}]}'>➕ Add</button>
       </div>`;
     });
     html += '</div>';
