@@ -44,7 +44,7 @@ async function openEncounter(id) {
 
     let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
       <h2 style="margin:0">${enc.name}</h2>
-      <button class="btn btn-outline btn-sm" onclick="editEncounterMeta(${id})">✏️</button>
+      <button class="btn btn-outline btn-sm" data-action="editEncounterMeta" data-call='{"a":[{"closest":"[data-enc-id]","d":"enc-id","int":true}]}'>✏️</button>
     </div>`;
     if (enc.description) html += `<p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:0.5rem">${enc.description}</p>`;
     if (enc.notes) html += `<details style="margin-bottom:0.5rem"><summary style="cursor:pointer;font-size:0.85rem;color:var(--accent);user-select:none">📋 Tactics & Notes</summary><p style="font-size:0.85rem;color:var(--text-muted);white-space:pre-wrap;margin:0.3rem 0 0 0.5rem;border-left:2px solid var(--accent);padding-left:0.5rem">${enc.notes}</p></details>`;
@@ -59,8 +59,8 @@ async function openEncounter(id) {
         <div style="margin-bottom:0.5rem;display:flex;gap:0.4rem;flex-wrap:wrap">
           <input type="text" id="creatureSearch" placeholder="Search creatures..."
             style="flex:1;min-width:150px;padding:0.3rem 0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem"
-            oninput="filterCreaturePalette()">
-          <select id="creatureKindFilter" onchange="filterCreaturePalette()"
+            data-action-map='{"input":"filterCreaturePalette"}'>
+          <select id="creatureKindFilter" data-action-map='{"change":"filterCreaturePalette"}'
             style="padding:0.3rem 0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem">
             <option value="all">All</option>
             <option value="npc">NPCs</option>
@@ -105,7 +105,7 @@ async function openEncounter(id) {
       const alive = enc.participants.filter(p => !p.defeated).length;
       html += `<div class="encounter-toolbar">
         <span style="font-size:0.8rem;color:var(--text-muted)">${alive}/${enc.participants.length} active · ${d.xp_total || 0} XP</span>
-        <button class="btn btn-outline btn-sm" onclick="updateInitiatives(${id})">💾 Save All</button>
+        <button class="btn btn-outline btn-sm" data-action="updateInitiatives" data-call='{"a":[{"closest":"[data-enc-id]","d":"enc-id","int":true}]}'>💾 Save All</button>
       </div>`;
       enc.participants.sort((a, b) => {
         // Sort: alive first (by initiative desc), then defeated
@@ -126,7 +126,7 @@ async function openEncounter(id) {
         const hasSpells = p.class_name && ['Bard','Cleric','Druid','Paladin','Ranger','Sorcerer','Warlock','Wizard','Artificer'].includes(p.class_name);
         const isCaster = hasSpells && Object.keys(npcSlots).length > 0;
 
-        html += `<div class="participant-row${isDefeated ? ' defeated' : ''}" id="participant-row-${p.id}" data-name="${dmEsc(p.npc_name || p.name || '')}" data-participant-index="${Number(idx)}">
+        html += `<div class="participant-row${isDefeated ? ' defeated' : ''}" id="participant-row-${p.id}" data-name="${dmEsc(p.npc_name || p.name || '')}" data-participant-index="${Number(idx)}" data-enc-id="${Number(id)}" data-pid="${Number(p.id)}" data-npc-id="${Number(p.npc_id || 0)}">
           <div style="flex:1;min-width:0">
             <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap">
               ${p.npc_id === -1
@@ -141,15 +141,15 @@ async function openEncounter(id) {
               ${isCaster ? '<span style="font-size:0.7rem;color:var(--accent)">🔮 Caster</span>' : ''}
             </div>
             <div style="display:flex;align-items:center;gap:0.4rem;margin-top:0.15rem;flex-wrap:wrap">
-              <input type="number" class="init-input" value="${p.initiative || 0}" data-enid="${p.id}" placeholder="Init" onclick="event.stopPropagation()" onchange="markDirty()">
+              <input type="number" class="init-input" value="${p.initiative || 0}" data-enid="${p.id}" placeholder="Init" data-action-map='{"click":"noop","change":"markDirty"}' data-call-map='{"click":{"stop":true},"change":{"a":[]}}'>
               <span style="font-size:0.75rem">HP</span>
-              <input type="number" class="hp-input" value="${p.hp_current}" data-enid="${p.id}" placeholder="HP" onclick="event.stopPropagation()" onchange="markDirty()" style="width:50px">
+              <input type="number" class="hp-input" value="${p.hp_current}" data-enid="${p.id}" placeholder="HP" data-action-map='{"click":"noop","change":"markDirty"}' data-call-map='{"click":{"stop":true},"change":{"a":[]}}' style="width:50px">
               <span style="font-size:0.75rem">/${p.hp_max}</span>
               <div class="hp-bar-mini" style="width:80px"><div class="hp-bar-mini-fill ${hpClass}" style="width:${Math.max(0, hpPct)}%"></div></div>
-              <button class="defeat-btn ${isDefeated ? 'dead' : 'alive'}" onclick="event.stopPropagation();toggleDefeated(${id}, ${p.id}, ${idx})">${isDefeated ? '✓ Alive' : '💀 Defeat'}</button>
-              <button class="btn btn-outline btn-sm p-locate" onclick="event.stopPropagation();focusTrackerRow(${idx})" title="Jump to this combatant (↑/↓ to move, Enter to open)">🎯</button>
-              <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeNpcFromEncounter(${id}, ${p.id})" title="Remove">✕</button>
-              ${p._monster_index ? `<button class="btn btn-outline btn-sm" data-monster-action="showMonster" data-monster-index="${dmEsc(p._monster_index)}" title="Monster details" style="font-size:0.7rem;padding:0.15rem 0.4rem">ℹ️</button>` : (p.npc_id && p.npc_id > 0 ? `<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();showNpcEditor(${p.npc_id})" title="NPC details" style="font-size:0.7rem;padding:0.15rem 0.4rem">ℹ️</button>` : '')}
+              <button class="defeat-btn ${isDefeated ? 'dead' : 'alive'}" data-action="toggleDefeated" data-call='{"stop":true,"a":[{"closest":"[data-enc-id]","d":"enc-id","int":true},{"closest":".participant-row","d":"pid","int":true},{"closest":".participant-row","d":"participant-index","int":true}]}'>${isDefeated ? '✓ Alive' : '💀 Defeat'}</button>
+              <button class="btn btn-outline btn-sm p-locate" data-action="focusTrackerRow" data-call='{"stop":true,"a":[{"closest":".participant-row","d":"participant-index","int":true}]}' title="Jump to this combatant (↑/↓ to move, Enter to open)">🎯</button>
+              <button class="btn btn-danger btn-sm" data-action="removeNpcFromEncounter" data-call='{"stop":true,"a":[{"closest":"[data-enc-id]","d":"enc-id","int":true},{"closest":".participant-row","d":"pid","int":true}]}' title="Remove">✕</button>
+              ${p._monster_index ? `<button class="btn btn-outline btn-sm" data-monster-action="showMonster" data-monster-index="${dmEsc(p._monster_index)}" title="Monster details" style="font-size:0.7rem;padding:0.15rem 0.4rem">ℹ️</button>` : (p.npc_id && p.npc_id > 0 ? `<button class="btn btn-outline btn-sm" data-action="showNpcEditor" data-call='{"stop":true,"a":[{"closest":".participant-row","d":"npc-id","int":true}]}" title="NPC details" style="font-size:0.7rem;padding:0.15rem 0.4rem">ℹ️</button>` : '')}
             </div>
           </div>
         </div>
@@ -177,7 +177,7 @@ async function openEncounter(id) {
                 <span style="font-size:0.7rem;width:24px">L${lvl}</span>
                 <div class="spell-slot-track">`;
               for (let s = 0; s < max; s++) {
-                html += `<div class="spell-slot-dot ${s < used ? 'used' : ''}" onclick="event.stopPropagation();toggleSlot(${id}, ${p.id}, ${idx}, ${lvl}, ${s}, ${max})" title="${s < used ? 'Used — click to restore' : 'Available — click to expend'}"></div>`;
+                html += `<div class="spell-slot-dot ${s < used ? 'used' : ''}" data-lvl="${lvl}" data-slot="${s}" data-max="${max}" data-action="toggleSlot" data-call='{"stop":true,"a":[{"closest":"[data-enc-id]","d":"enc-id","int":true},{"closest":".participant-row","d":"pid","int":true},{"closest":".participant-row","d":"participant-index","int":true},{"d":"lvl","int":true},{"d":"slot","int":true},{"d":"max","int":true}]}' title="${s < used ? 'Used — click to restore' : 'Available — click to expend'}"></div>`;
               }
               html += `</div>
                 <span style="font-size:0.65rem;color:var(--text-muted)">${used}/${max}</span>
@@ -195,9 +195,11 @@ async function openEncounter(id) {
 
     html += `</div></div></div>
       <div style="text-align:right;margin-top:0.75rem">
-        <button class="btn btn-danger btn-sm" onclick="deleteEncounter(${id});closeModal('encounterModal')">✕ Delete Encounter</button>
+        <button class="btn btn-danger btn-sm" data-action="deleteEncounter" data-call='{"calls":[{"n":"deleteEncounter","a":[{"closest":"[data-enc-id]","d":"enc-id","int":true}]},{"n":"closeModal","a":[{"n":"encounterModal"}]}]}'>✕ Delete Encounter</button>
       </div>`;
-    document.getElementById('encounterDetail').innerHTML = html;
+    var detailEl = document.getElementById('encounterDetail');
+    detailEl.dataset.encId = String(Number(id));
+    detailEl.innerHTML = html;
     // Widgets live on the encounter row; the bar owns its own timer loop.
     if (window.WidgetBar) window.WidgetBar.load('encounter', id);
     // Encounter-builder creature palette gets the same manual filter
