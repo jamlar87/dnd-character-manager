@@ -15,6 +15,9 @@ function toggleEditMode() {
 // Restore edit mode preference (skip in DM preview)
 if (!document.body.classList.contains('dm-preview') && localStorage.getItem('edit-mode-' + CHAR_ID) === '1') {
   document.body.classList.add('edit-mode');
+  const toggleBtn = document.getElementById('edit-toggle');
+  if (toggleBtn) toggleBtn.textContent = '🔓 Done';
+}
 
 async function toggleCharacterShare() {
   const btn = document.getElementById('share-toggle-btn');
@@ -32,9 +35,6 @@ async function toggleCharacterShare() {
   } else {
     alert('Failed to update sharing');
   }
-}
-  const toggleBtn = document.getElementById('edit-toggle');
-  if (toggleBtn) toggleBtn.textContent = '🔓 Done';
 }
 
 // ── Editable fields ──
