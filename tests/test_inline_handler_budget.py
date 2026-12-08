@@ -39,9 +39,9 @@ _HANDLER_IN_JS = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
 # Measured Dec 2026: 298 across 32 files, 262 after sheet/inventory-ui.js,
 # 246 after sheet/status.js, 220 after sheet/levelup.js, 197 after
 # sheet/features.js, 187 after the sheet/edit.js pickers, 159 after the sheet
-# sub-modules, 147 after vtt.js.
+# sub-modules, 147 after vtt.js, 124 after dm/loot.js + dm/combat.js.
 # Lower this as files migrate.
-_JS_BUDGET = 147
+_JS_BUDGET = 124
 
 
 def _template_hits():

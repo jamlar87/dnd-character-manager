@@ -51,10 +51,10 @@ function renderLootStaging(hoard, bracket) {
   if (hoard.coins && hoard.coins.length) {
     hoard.coins.forEach((c, i) => {
       html += `<div class="item-card" style="border-color:#ffd700">
-        <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
+        <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"e":true}]}' title="Expand">▶</button>
         <span class="item-card-name">${c.label}</span>
         <span style="font-size:0.68rem;color:#ffd700;margin-left:0.2rem">≈${c.gp_value.toLocaleString()} gp</span>
-        <button class="item-card-btn" style="color:var(--success)" onclick="keepLootItem('coin', ${i})" title="Keep">📥</button>
+        <button class="item-card-btn" style="color:var(--success)" data-action="keepLootItem" data-idx="${i}" data-kind="coin" data-call='{"stop":true,"a":[{"d":"kind"},{"d":"idx","int":true}]}' title="Keep">📥</button>
         <div class="item-detail"><span class="detail-label">Value</span> ≈${c.gp_value.toLocaleString()} gp (${c.amount} ${c.type})</div>
       </div>`;
     });
@@ -64,9 +64,9 @@ function renderLootStaging(hoard, bracket) {
   if (hoard.gems && hoard.gems.length) {
     hoard.gems.forEach((g, i) => {
       html += `<div class="item-card" style="border-color:#00bcd4">
-        <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
+        <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"e":true}]}' title="Expand">▶</button>
         <span class="item-card-name">${g.label}</span>
-        <button class="item-card-btn" style="color:var(--success)" onclick="keepLootItem('gem', ${i})" title="Keep">📥</button>
+        <button class="item-card-btn" style="color:var(--success)" data-action="keepLootItem" data-idx="${i}" data-kind="gem" data-call='{"stop":true,"a":[{"d":"kind"},{"d":"idx","int":true}]}' title="Keep">📥</button>
         <div class="item-detail"><span class="detail-label">Value</span> ${g.total_value.toLocaleString()} gp (${g.count} × ${g.value_per} gp each)</div>
       </div>`;
     });
@@ -78,14 +78,14 @@ function renderLootStaging(hoard, bracket) {
       const attune = /requires attunement/i.test(m.description || '') ? ' ◆ Attunement required' : '';
       const desc = (m.description || 'No description available.').replace(/'/g, "\\'");
       html += `<div class="item-card" style="border-color:#ce93d8">
-        <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
+        <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"e":true}]}' title="Expand">▶</button>
         ${charPortraitTile(null, m.name, {size: 24, src: '/api/ref-image/item/' + encodeURIComponent(m.name) + '?size=48'})}
         <span class="item-card-name">${m.name}</span>
         <span class="wpn-badge item-tag" style="display:none">⚔️</span>
         <span class="arm-badge item-tag" style="display:none">🛡️</span>
         <span style="font-size:0.72rem;color:var(--text-muted);margin-left:0.2rem">${m.rarity}</span>
         ${m.source ? `<span class="src-badge" data-src="${dmEsc(m.source)}" style="font-size:0.68rem;color:var(--text-muted);opacity:0.6;margin-left:0.2rem;cursor:pointer" title="Click to open ${m.source}">📚</span>` : ''}
-        <button class="item-card-btn" style="color:var(--success)" onclick="keepLootItem('magic', ${i})" title="Keep">📥</button>
+        <button class="item-card-btn" style="color:var(--success)" data-action="keepLootItem" data-idx="${i}" data-kind="magic" data-call='{"stop":true,"a":[{"d":"kind"},{"d":"idx","int":true}]}' title="Keep">📥</button>
         <div class="item-detail">
           <span class="detail-label">Rarity</span> ${m.rarity}${attune ? '<br><span class="detail-label">Attunement</span>' + attune : ''}
           <br><span style="font-size:0.65rem;line-height:1.4;color:var(--text)">${m.description || 'No description available.'}</span>
@@ -158,11 +158,11 @@ async function dmToggleItemExpand(btn) {
 function dmBuildQtyRow(qty) {
   return `<div style="margin-top:0.4rem;display:flex;align-items:center;gap:0.3rem">
     <span class="detail-label">Qty</span>
-    <button class="qty-stepper" onclick="event.stopPropagation();dmStepQty(this, -1)">−</button>
+    <button class="qty-stepper" data-action="dmStepQty" data-call='{"stop":true,"a":[{"e":true},{"n":-1}]}'>−</button>
     <input type="number" class="qty-detail-input" value="${qty}" min="1" max="999"
       style="width:4ch;padding:0.1rem 0.2rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.65rem;-moz-appearance:textfield;appearance:textfield;text-align:center"
-      onchange="dmUpdateItemQty(this)" onclick="event.stopPropagation()">
-    <button class="qty-stepper" onclick="event.stopPropagation();dmStepQty(this, 1)">+</button>
+      data-action-map='{"change":"dmUpdateItemQty"}' data-call-map='{"change":{"a":[{"e":true}]}}'>
+    <button class="qty-stepper" data-action="dmStepQty" data-call='{"stop":true,"a":[{"e":true},{"n":1}]}'>+</button>
   </div>`;
 }
 

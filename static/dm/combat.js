@@ -305,8 +305,8 @@ function renderPlayersPanel() {
   panel.innerHTML = available.map(p => {
     return `<div class="initiative-card player-waiting" draggable="true"
       data-char-id="${p.char_id}"
-      ondragstart="playerDragStart(event, ${p.char_id})"
-      ondragend="playerDragEnd(event)"
+      data-action-map='{"dragstart":"playerDragStart","dragend":"playerDragEnd"}'
+      data-call-map='{"dragstart":{"a":[{"v":true},{"d":"charId","int":true}]},"dragend":{"a":[{"v":true}]}}'
       style="cursor:grab;border-style:dashed;flex-direction:column;align-items:stretch;gap:0.4rem">
       <div style="display:flex;align-items:center;gap:0.4rem">
         ${charPortraitTile(p.char_id, p.name, {size: 28, hasPortrait: p.has_portrait})}
@@ -319,13 +319,15 @@ function renderPlayersPanel() {
         <span style="font-size:0.65rem;color:var(--text-muted);flex-shrink:0">Init</span>
         <input type="number" class="init-hp-input" value="${p.initiative || ''}" placeholder="?"
           style="width:36px"
-          onchange="playerSetInit(${p.char_id}, this.value)" onclick="event.stopPropagation()">
+          data-char-id="${p.char_id}"
+          data-action-map='{"change":"playerSetInit"}'
+          data-call-map='{"change":{"a":[{"d":"charId","int":true},{"p":"value"}]}}'>
         <div class="init-hp-group" style="min-width:80px">
           <span style="font-size:0.7rem">${p.hp_current}/${p.hp_max}</span>
           <div class="init-hp-bar"><div class="init-hp-bar-fill ok" style="width:${Math.round(p.hp_current/p.hp_max*100)}%"></div></div>
         </div>
         <div style="flex:1"></div>
-        <button class="init-btn" onclick="addPlayerToInitiative(${p.char_id})" title="Add to initiative" style="flex-shrink:0;color:var(--accent)">➕</button>
+        <button class="init-btn" data-action="addPlayerToInitiative" data-char-id="${p.char_id}" data-call='{"a":[{"d":"charId","int":true}]}' title="Add to initiative" style="flex-shrink:0;color:var(--accent)">➕</button>
         <button class="init-btn" data-char-action="previewCharSheet" data-char-id="${p.char_id}" data-char-name="${dmEsc(p.name)}" title="View sheet" style="flex-shrink:0">📋</button>
         <button class="init-btn" data-char-action="loadCharacterSummons" data-char-id="${p.char_id}" data-char-name="${dmEsc(p.name)}" title="Load summons into combat" style="flex-shrink:0;color:var(--warn)">🐾</button>
         <button class="init-btn" data-char-action="openSummonModalDM" data-char-id="${p.char_id}" data-char-name="${dmEsc(p.name)}" data-char-level="${p.level || 1}" title="Quick add summon mid-combat" style="flex-shrink:0;color:var(--accent)">⚡</button>
@@ -491,6 +493,12 @@ async function rollInitiative() {
 }
 
 // ── Edit initiative value directly on a card ──
+// Select the whole roll so a click-and-retype replaces it (was an inline
+// onfocus="this.select()"; delegation cannot run arbitrary statements).
+function editInitiativeFocus(input) {
+  if (input && typeof input.select === 'function') input.select();
+}
+
 function editInitiative(input) {
   const enId = parseInt(input.dataset.enId);
   const newInit = parseInt(input.value) || 0;
@@ -614,15 +622,14 @@ function renderInitiativeTrack() {
     return `<div class="initiative-card${isCurrent ? ' current-turn' : ''}${isDefeated ? ' defeated-card' : ''}"
       draggable="true"
       data-en-id="${p.en_id}"
-      ondragstart="initDragStart(event, ${p.en_id})"
-      ondragend="initDragEnd(event)"
-      ondragover="initDragOver(event)"
-      ondrop="initDrop(event, ${p.en_id})">
+      data-action-map='{"dragstart":"initDragStart","dragend":"initDragEnd","dragover":"initDragOver","drop":"initDrop"}'
+      data-call-map='{"dragstart":{"a":[{"v":true},{"d":"enId","int":true}]},"dragend":{"a":[{"v":true}]},"dragover":{"a":[{"v":true}]},"drop":{"a":[{"v":true},{"d":"enId","int":true}]}}'>
       <div class="init-turn-marker">${isCurrent ? '▶' : ''}</div>
       <div class="init-roll" title="d20${p.dex_mod >= 0 ? '+' + p.dex_mod : p.dex_mod} (roll: ${p.roll || '—'}${p.dex_mod >= 0 ? '+' : ''}${p.dex_mod || 0})">
         <input type="number" class="init-roll-input" value="${p.initiative}"
           data-en-id="${p.en_id}"
-          onchange="editInitiative(this)" onfocus="this.select()"
+          data-action-map='{"change":"editInitiative","focusin":"editInitiativeFocus"}'
+          data-call-map='{"change":{"a":[{"e":true}]},"focusin":{"a":[{"e":true}]}}'
           style="width:2.5rem;padding:0.1rem 0.2rem;background:var(--bg);border:1px solid var(--border);border-radius:3px;color:var(--accent);font-size:0.75rem;text-align:center;font-family:monospace">
       </div>
       <div class="init-info" style="display:flex;align-items:center;gap:0.4rem">
@@ -638,8 +645,8 @@ function renderInitiativeTrack() {
         <div class="init-meta">${cls} · AC ${p.ac}</div>
         </div>
       </div>
-      <button class="init-btn" onclick="event.stopPropagation();combatOpenCondPicker(${p.en_id})" title="Add condition" style="flex-shrink:0;font-size:0.68rem;line-height:1.2;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;min-width:16px;padding:0 0.25rem">+</button>
-      <button class="init-btn" onclick="toggleDefeatedCombat(${p.en_id})" title="Toggle defeated" style="flex-shrink:0">${isDefeated ? '⬆' : '💀'}</button>
+      <button class="init-btn" data-action="combatOpenCondPicker" data-en-id="${p.en_id}" data-call='{"stop":true,"a":[{"d":"enId","int":true}]}' title="Add condition" style="flex-shrink:0;font-size:0.68rem;line-height:1.2;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text-muted);cursor:pointer;min-width:16px;padding:0 0.25rem">+</button>
+      <button class="init-btn" data-action="toggleDefeatedCombat" data-en-id="${p.en_id}" data-call='{"a":[{"d":"enId","int":true}]}' title="Toggle defeated" style="flex-shrink:0">${isDefeated ? '⬆' : '💀'}</button>
       <div class="init-hp-group">
         <span style="font-size:0.85rem;font-weight:600;min-width:2.5em;text-align:right">${p.hp_current}</span>
         <span style="font-size:0.7rem;color:var(--text-muted)">/${p.hp_max}</span>
@@ -662,19 +669,21 @@ function renderInitiativeTrack() {
       <div class="init-actions">
         <input type="number" class="init-hp-input" id="dmg-input-${p.en_id}" value="" placeholder="dmg"
           style="width:44px"
-          onkeydown="if(event.key==='Enter'){event.preventDefault();applyDmgInput(${p.en_id})}"
-          onclick="event.stopPropagation()" title="Enter = damage, + = heal">
-        <button class="init-btn heal-btn" onclick="applyDmgButton(${p.en_id}, 1)" title="Heal">+</button>
-        <button class="init-btn dmg-btn" onclick="applyDmgButton(${p.en_id}, -1)" title="Damage">−</button>
-        <button class="init-btn" onclick="combatResetHP(${p.en_id})" title="Reset to full HP">↺</button>
-        <button class="init-btn" onclick="benchCombatant(${p.en_id})" title="Bench (remove from combat)" style="color:var(--text-muted)">⏸</button>
+          data-en-id="${p.en_id}"
+          data-action-map='{"keydown":"applyDmgInput"}'
+          data-call-map='{"keydown":{"key":"Enter","prevent":true,"a":[{"d":"enId","int":true}]}}'
+          title="Enter = damage, + = heal">
+        <button class="init-btn heal-btn" data-action="applyDmgButton" data-en-id="${p.en_id}" data-call='{"a":[{"d":"enId","int":true},{"n":1}]}' title="Heal">+</button>
+        <button class="init-btn dmg-btn" data-action="applyDmgButton" data-en-id="${p.en_id}" data-call='{"a":[{"d":"enId","int":true},{"n":-1}]}' title="Damage">−</button>
+        <button class="init-btn" data-action="combatResetHP" data-en-id="${p.en_id}" data-call='{"a":[{"d":"enId","int":true}]}' title="Reset to full HP">↺</button>
+        <button class="init-btn" data-action="benchCombatant" data-en-id="${p.en_id}" data-call='{"a":[{"d":"enId","int":true}]}' title="Bench (remove from combat)" style="color:var(--text-muted)">⏸</button>
       </div>
     </div>`;
   }
 
   track.innerHTML = bands.map(band => `
     <div class="init-band">
-      <div class="init-band-header" onclick="this.parentElement.classList.toggle('collapsed')">
+      <div class="init-band-header" data-action="noop" data-call='{"toggleClass":{"on":"parent","cls":"collapsed"}}'>
         <span class="band-arrow">▼</span>
         <span class="band-range">${band.label}</span>
         <span class="band-count">${band.members.length}</span>
