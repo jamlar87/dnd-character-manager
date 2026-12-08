@@ -61,20 +61,21 @@ function renderItemsPanel(items, chars) {
   } else {
     poolHtml += '<div style="display:flex;flex-wrap:wrap;gap:0.35rem;min-height:2rem">';
     items.forEach(item => {
-      const qtyBadge = `<span class="item-qty" onclick="event.stopPropagation();dmToggleItemExpand(this.closest('.item-card').querySelector('.item-expand-btn'))" title="Click to expand" style="cursor:pointer">${item.qty}</span>`;
+      const qtyBadge = `<span class="item-qty" data-action="dmToggleItemExpand" data-call='{"stop":1,"a":[{"closest":".item-card","q":".item-expand-btn"}]}' title="Click to expand" style="cursor:pointer">${item.qty}</span>`;
       const gpInfo = item.gp_value > 0 ? `<span style="font-size:0.68rem;color:#ffd700;margin-left:0.2rem">${item.gp_value}gp</span>` : '';
       const srcBadge = item.source ? ` <span class="src-badge" data-src="${dmEsc(item.source)}" style="font-size:0.68rem;cursor:pointer;opacity:0.6" title="Click to open source">📚</span>` : '';
       poolHtml += `<div class="item-card" draggable="true"
         data-item-name="${dmEsc(item.name)}" data-item-id="${item.id}" data-item-source="pool"
-        ondragend="itemsDragEnd(event)">
-        <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();dmToggleItemExpand(this)" title="Expand">▶</button>
+        data-action-map='{"dragstart":"itemsDragStart","dragend":"itemsDragEnd"}'
+        data-call='{"a":[{"v":1},{"d":"item-name"},{"d":"item-source"},{"d":"item-id","int":true}]}'>
+        <button class="item-card-btn item-expand-btn" data-action="dmToggleItemExpand" data-call='{"stop":1,"a":[{"e":1}]}' title="Expand">▶</button>
         <span class="drag-handle" title="Drag to award">⋮⋮</span>
         ${charPortraitTile(null, item.name, {size: 24, src: '/api/ref-image/item/' + encodeURIComponent(item.name) + '?size=48'})}
         <span class="item-card-name" style="cursor:default">${dmEsc(item.name)}</span>${srcBadge}${qtyBadge}${gpInfo}
         <span class="wpn-badge item-tag" style="display:none">⚔️</span>
         <span class="arm-badge item-tag" style="display:none">🛡️</span>
         <button class="item-card-btn item-card-award" data-item-id="${item.id}" data-item-name="${dmEsc(item.name)}" data-item-qty="${item.qty}" title="Award to character">🎁</button>
-        <button class="item-card-btn item-card-del" onclick="deleteTeamItem(${item.id})" title="Remove">✕</button>
+        <button class="item-card-btn item-card-del" data-item-id="${Number(item.id)}" data-action="deleteTeamItem" data-call='{"a":[{"d":"item-id","int":true}]}' title="Remove">✕</button>
         <div class="item-detail" data-item-name="${dmEsc(item.name)}"></div>
       </div>`;
     });
@@ -94,10 +95,10 @@ function renderItemsPanel(items, chars) {
           <span style="color:var(--text-muted);font-size:0.75rem">L${ch.level} ${dmEsc(ch.class_name)}</span>
         </div>
         <div class="party-drop-zone"
-          ondragover="itemsDragOver(event)"
-          ondragleave="itemsDragLeave(event)"
-          ondrop="itemsDrop(event, ${ch.id}, this.dataset.charName)"
+          data-char-id="${Number(ch.id)}"
           data-char-name="${dmEsc(ch.name)}"
+          data-action-map='{"dragover":"itemsDragOver","dragleave":"itemsDragLeave","drop":"itemsDrop"}'
+          data-call='{"prevent":1,"a":[{"v":1},{"d":"char-id","int":true},{"d":"char-name"}]}'
           id="party-zone-${ch.id}">
           <span style="color:var(--text-muted);font-size:0.7rem">Drop items here to award</span>
         </div>
@@ -171,19 +172,21 @@ function itemsDragEnd(e) {
 function itemsDragOver(e) {
   e.preventDefault();
   e.dataTransfer.dropEffect = 'move';
-  const zone = e.currentTarget;
+  const zone = e.target.closest('.party-drop-zone') || e.currentTarget;
   if (!zone.classList.contains('drop-zone-active')) zone.classList.add('drop-zone-active');
 }
 
 function itemsDragLeave(e) {
-  if (!e.currentTarget.contains(e.relatedTarget)) {
-    e.currentTarget.classList.remove('drop-zone-active');
+  const zone = e.target.closest('.party-drop-zone') || e.currentTarget;
+  if (!zone.contains(e.relatedTarget)) {
+    zone.classList.remove('drop-zone-active');
   }
 }
 
 async function itemsDrop(e, charId, charName) {
   e.preventDefault();
-  e.currentTarget.classList.remove('drop-zone-active');
+  const zone = e.target.closest('.party-drop-zone') || e.currentTarget;
+  zone.classList.remove('drop-zone-active');
   if (!_itemsDragItem || !_itemsCampId) return;
 
   const { name, source, itemId } = _itemsDragItem;
@@ -308,7 +311,7 @@ function renderPickerResults(items) {
         <div style="display:flex;align-items:center;gap:0.3rem;flex-shrink:0">
           <span style="font-size:0.7rem;color:var(--text-muted);white-space:nowrap">${dmEsc(item.type)}${item.rarity ? ' · '+dmEsc(item.rarity) : ''}</span>
           ${item.dice ? `<span style="font-size:0.65rem;font-weight:600;color:var(--accent)">${dmEsc(item.dice)}</span>` : ''}
-          <span style="font-size:0.75rem;color:var(--accent);cursor:pointer;padding:0.15rem 0.4rem;border-radius:3px;user-select:none" onmouseover="this.style.background='var(--accent2)'" onmouseout="this.style.background='transparent'">📖</span>
+          <span class="picker-eye" style="font-size:0.75rem;color:var(--accent);cursor:pointer;padding:0.15rem 0.4rem;border-radius:3px;user-select:none">📖</span>
         </div>
       </div>
     </div>`
@@ -342,7 +345,7 @@ async function showItemDetail(name) {
     html += `<div style="margin-top:0.8rem;font-size:0.9rem;line-height:1.55;white-space:pre-wrap">${descText}</div>`;
 
     if (it.curse) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🕳️ Cursed</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse" data-call='{"a":[{"e":1}]}'><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🕳️ Cursed</h3></div>`;
       html += `<div class="collapse-body" style="color:var(--danger);font-size:0.85rem">${it.curse}</div>`;
     }
 
@@ -352,7 +355,7 @@ async function showItemDetail(name) {
         <strong style="font-size:0.9rem">📦 Add to Team Items Pool</strong>
         <input type="number" id="itemModalQty" value="1" min="1" style="width:60px;padding:0.35rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:center;font-size:0.85rem" title="Quantity">
         <input type="number" id="itemModalGp" value="0" min="0" placeholder="GP" style="width:70px;padding:0.35rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);text-align:center;font-size:0.85rem" title="GP value">
-        <button class="btn btn-primary btn-sm" onclick="addItemFromDetail()">➕ Add to Pool</button>
+        <button class="btn btn-primary btn-sm" data-action="addItemFromDetail">➕ Add to Pool</button>
       </div>
       <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.35rem">${_itemsCampId ? `Campaign #${_itemsCampId} selected` : '⚠ Select a campaign in the Items tab first'}</div>
     </div>`;
@@ -404,7 +407,7 @@ function openAwardPopover(itemId, itemName, itemQty) {
   document.getElementById('awardPopoverTitle').textContent = `Award "${itemName}" to:`;
   const container = document.getElementById('awardPopoverChars');
   container.innerHTML = chars.map(c => `
-    <div class="award-char-card" data-char-id="${c.id}" onclick="selectAwardChar(this, ${c.id})">
+    <div class="award-char-card" data-char-id="${Number(c.id)}" data-action="selectAwardChar" data-call='{"a":[{"e":1},{"d":"char-id","int":true}]}'>
       <span style="font-size:1.1rem">👤</span>
       <div style="flex:1;min-width:0">
         <div style="font-weight:600;font-size:0.85rem;overflow-wrap:break-word;word-break:break-word">${dmEsc(c.name)}</div>
