@@ -742,3 +742,7 @@
 .pick-row { transition: background 0.12s; }
 .pick-row.checked { background: rgba(255,255,255,0.04); }
 .pick-row:hover { background: rgba(255,255,255,0.06); }
+
+/* spell picker rows: hover replaces the inline onmouseover the CSP pass removed */
+.spell-option { transition: background 0.12s; }
+.spell-option:hover { background: var(--accent2); }

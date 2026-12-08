@@ -116,8 +116,7 @@ function filterSpellResults() {
     const ritIcon = s.ritual ? '📖' : '';
     return `<div class="spell-option" data-idx="${i}"
       style="padding:0.4rem 0.6rem;cursor:pointer;border-bottom:1px solid var(--border);font-size:0.82rem;display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap"
-      onmouseover="this.style.background='var(--accent2)'" onmouseout="this.style.background=''"
-      onclick="selectSpell(${i})">
+      data-action="selectSpell" data-call='{"a":[{"d":"idx","int":true}]}'>
       <strong style="flex:1;min-width:0">${s.name}</strong>
       ${concIcon}${ritIcon} ${lvlBadge} ${schoolBadge} ${srcBadge} ${originTag}
     </div>`;
@@ -509,7 +508,7 @@ async function regenerateSheetPortrait() {
       loading.innerHTML = '<div style="font-size:0.75rem;color:var(--text-muted);text-align:center;line-height:1.4">'
         + '<span>⚠️ ' + reason + '</span><br>'
         + '<span style="font-size:0.65rem">Provider: ' + who + '</span>'
-        + '<br><button onclick="regenerateSheetPortrait()" style="margin-top:6px;padding:2px 10px;font-size:0.7rem;cursor:pointer;background:var(--accent);color:#fff;border:none;border-radius:4px">🔄 Retry</button>'
+        + '<br><button data-action="regenerateSheetPortrait" style="margin-top:6px;padding:2px 10px;font-size:0.7rem;cursor:pointer;background:var(--accent);color:#fff;border:none;border-radius:4px">🔄 Retry</button>'
         + '</div>';
     }
   } catch(e) {

@@ -151,14 +151,14 @@ async function refreshAttacksTab() {
         ? ` <span class="enh-badge" style="font-size:0.9rem;padding:0 0.15rem;color:var(--accent);font-weight:700;border-radius:3px;background:var(--accent2)">+${atk.enhancement}</span>` 
         : '';
       const descHtml = atk.description ? `<div class="item-detail" data-loaded="true" style="margin-top:0.3rem;padding:0.5rem;background:var(--bg);border-radius:4px;font-size:0.75rem;color:var(--text-muted);line-height:1.4">${atk.description}</div>` : '';
-      const srcHtml = atk.source ? `<div style="margin-top:0.2rem;text-align:right"><span class="src-badge" onclick="openSourceRef(this.dataset.src)" data-src="${atk.source.replace(/"/g, '&quot;')}" title="Click to open ${atk.source}" style="cursor:pointer;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:4px;background:var(--accent2);color:var(--accent)">📚 ${atk.source}</span></div>` : '';
+      const srcHtml = atk.source ? `<div style="margin-top:0.2rem;text-align:right"><span class="src-badge" data-action="openSourceRef" data-call='{"a":[{"d":"src"}]}' data-src="${atk.source.replace(/"/g, '&quot;')}" title="Click to open ${atk.source}" style="cursor:pointer;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:4px;background:var(--accent2);color:var(--accent)">📚 ${atk.source}</span></div>` : '';
       const hasMag = atk.max_charges && atk.max_charges > 0;
       const magHtml = hasMag ? `<div class="magazine-bar" style="display:flex;align-items:center;gap:0.5rem;margin-top:0.4rem">
         <span class="magazine-count" style="font-family:monospace;font-size:0.8rem;color:var(--text-muted)">${atk.current_charges}/${atk.max_charges}</span>
-        <button class="mag-spend-btn" onclick="event.stopPropagation();spendCharge('${atk.name.replace(/'/g, "\\'")}')"
+        <button class="mag-spend-btn" data-action="spendCharge" data-call='{"stop":true,"a":[{"closest":".atk-card","d":"itemName"}]}'
           style="padding:0.15rem 0.5rem;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-size:0.7rem"
           ${atk.current_charges <= 0 ? 'disabled style="opacity:0.4"' : ''}>🔫 Fire</button>
-        <button class="mag-reload-btn" onclick="event.stopPropagation();reloadCharge('${atk.name.replace(/'/g, "\\'")}')"
+        <button class="mag-reload-btn" data-action="reloadCharge" data-call='{"stop":true,"a":[{"closest":".atk-card","d":"itemName"}]}'
           style="padding:0.15rem 0.5rem;border-radius:4px;border:1px solid var(--accent);background:var(--accent2);color:var(--accent);cursor:pointer;font-size:0.7rem;font-weight:600">🔄 Reload</button>
       </div>` : '';
       const cardClasses = 'atk-card item-card' + (hasMag ? ' weapon-atk-card has-magazine' : '');
@@ -166,7 +166,7 @@ async function refreshAttacksTab() {
       return `<div class="${cardClasses}" ${dataAttrs}>
         <div style="display:flex;justify-content:space-between;align-items:baseline">
           <span style="display:flex;align-items:center;gap:0.3rem">
-            <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
+            <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"e":true}]}' title="Expand">▶</button>
             <span class="atk-name">${atk.name}${qtyBadge}${enhBadge}</span>
           </span>
           <span style="font-family:monospace;font-size:0.85rem;color:var(--text-muted)">+${atk.attack_bonus} to hit</span>

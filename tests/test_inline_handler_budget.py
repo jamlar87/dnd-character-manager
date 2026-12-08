@@ -40,7 +40,7 @@ _HANDLER_IN_JS = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
 # 246 after sheet/status.js, 220 after sheet/levelup.js, 197 after
 # sheet/features.js, 187 after the sheet/edit.js pickers.
 # Lower this as files migrate.
-_JS_BUDGET = 187
+_JS_BUDGET = 159
 
 
 def _template_hits():

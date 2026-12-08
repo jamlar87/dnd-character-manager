@@ -41,7 +41,7 @@ function _srcBadge(src) {
   if (!src) return '';
   // Keep the full source text including page number for accuracy
   const short = src.length > 30 ? src.replace(/\s+\d{4}$/, '').trim() : src;
-  return `<span class="src-badge" onclick="openSourceRef(this.dataset.src)" data-src="${escapeAttr(src)}" title="Click to open ${escapeAttr(src)}">📚 ${escapeHtml(short)}</span>`;
+  return `<span class="src-badge" data-action="openSourceRef" data-call='{"a":[{"d":"src"}]}' data-src="${escapeAttr(src)}" title="Click to open ${escapeAttr(src)}">📚 ${escapeHtml(short)}</span>`;
 }
 // openSourceRef() lives in static/ui/source_ref.js; the slug map comes from SHEETREF.
 

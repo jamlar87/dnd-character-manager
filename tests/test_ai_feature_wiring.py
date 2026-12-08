@@ -51,8 +51,10 @@ def test_the_sheet_renders_the_servers_own_portrait_error():
 
 def test_the_portrait_retry_button_calls_a_function_this_page_defines():
     """It called generatePortrait(), which exists only in create.js — a dead button."""
-    js = _read("static/sheet.js")
-    assert 'onclick="regenerateSheetPortrait()"' in js
+    # The button is delegated now (CSP: no inline handlers), so the check
+    # follows the action name instead of the onclick attribute.
+    js = _read("static/sheet.js") + _read("static/sheet/spells.js")
+    assert 'data-action="regenerateSheetPortrait"' in js
     assert 'onclick="generatePortrait()"' not in js
     assert "async function regenerateSheetPortrait()" in js
     # and the sheet page must not be relying on create.js

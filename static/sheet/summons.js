@@ -90,13 +90,13 @@ async function dismissSummon(idx) {
 }
 
 function openSummonModal() {
-  let html = `<div class="modal-overlay" id="summonModal" onclick="if(event.target===this)closeSummonModal()">
+  let html = `<div class="modal-overlay" id="summonModal" data-action="closeSummonModal" data-call='{"ifTarget":true}'>
     <div class="modal-content" style="max-width:600px">
-      <button class="modal-close" onclick="closeSummonModal()">✕</button>
+      <button class="modal-close" data-action="closeSummonModal">✕</button>
       <h2 style="margin:0 0 1rem 0">Add Summon</h2>
       <div style="margin-bottom:0.75rem">
         <label style="font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:0.25rem">Quick Template</label>
-        <select id="summon-template" onchange="fillSummonTemplate(this.value)" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem">
+        <select id="summon-template" data-action="fillSummonTemplate" data-call='{"a":[{"p":"value"}]}' style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem">
           <option value="">— Custom —</option>`;
 
   const categories = {
@@ -126,7 +126,7 @@ function openSummonModal() {
       <div id="summon-spell-level-row" style="display:none;margin-bottom:0.75rem">
         <label style="font-size:0.7rem;color:var(--text-muted)">Spell Level</label>
         <input id="s-spell-level" type="number" min="1" max="9" value="3" style="width:80px;padding:0.3rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem;margin-left:0.5rem"
-          onchange="fillSummonTemplate(document.getElementById('summon-template').value)">
+          data-action="fillSummonTemplate" data-call='{"a":[{"id":"summon-template","p":"value"}]}'>
         <span id="summon-hp-calc" style="font-size:0.65rem;color:var(--text-muted);margin-left:0.5rem"></span>
       </div>
       <div style="margin-bottom:0.5rem">
@@ -149,8 +149,8 @@ function openSummonModal() {
         <input id="s-source" style="width:100%;padding:0.3rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.8rem" placeholder="find_familiar">
       </div>
       <div style="display:flex;gap:0.5rem;margin-top:1rem">
-        <button class="btn btn-primary" onclick="addSummon()" style="flex:1">Add Summon</button>
-        <button class="btn btn-outline" onclick="closeSummonModal()">Cancel</button>
+        <button class="btn btn-primary" data-action="addSummon" style="flex:1">Add Summon</button>
+        <button class="btn btn-outline" data-action="closeSummonModal">Cancel</button>
       </div>
     </div>
   </div>`;

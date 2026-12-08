@@ -33,8 +33,8 @@ function renderRelationships() {
           ${extra ? `<span style="font-size:0.75rem;color:var(--text-muted);margin-left:0.5rem">${extra}</span>` : ''}
         </div>
         <div style="display:flex;gap:0.35rem;align-items:flex-start;flex-shrink:0">
-          <button onclick="editRelationship(${r.id})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.8rem;padding:0 0.15rem" title="Edit">✏️</button>
-          <button onclick="deleteRelationship(${r.id})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.8rem;padding:0 0.15rem" title="Delete">✕</button>
+          <button data-action="editRelationship" data-call='{"a":[{"d":"rid","int":true}]}' data-rid="${r.id}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.8rem;padding:0 0.15rem" title="Edit">✏️</button>
+          <button data-action="deleteRelationship" data-call='{"a":[{"d":"rid","int":true}]}' data-rid="${r.id}" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.8rem;padding:0 0.15rem" title="Delete">✕</button>
         </div>
       </div>
       ${r.description ? `<p style="margin:0.5rem 0 0 0;font-size:0.85rem;color:var(--text);line-height:1.4">${r.description}</p>` : ''}
@@ -320,11 +320,11 @@ async function loadTeamItems() {
       const gpInfo = item.gp_value > 0 ? `<span style="font-size:0.68rem;color:#ffd700;margin-left:0.2rem">${item.gp_value}gp</span>` : '';
       const qtyBadge = item.qty > 1 ? `<span class="item-qty" style="cursor:default">${item.qty}</span>` : '';
       return `<div class="item-card">
-        <button class="item-card-btn item-expand-btn" onclick="event.stopPropagation();toggleItemExpand(this)" title="Expand">▶</button>
+        <button class="item-card-btn item-expand-btn" data-action="toggleItemExpand" data-call='{"stop":true,"a":[{"e":true}]}' title="Expand">▶</button>
         <span class="item-card-name" style="cursor:default">${item.name}</span>${qtyBadge}${gpInfo}
         <span class="wpn-badge item-tag" style="display:none">⚔️</span>
         <span class="arm-badge item-tag" style="display:none">🛡️</span>
-        <button class="item-card-btn item-card-award" onclick="claimFromTeam(${item.id}, '${item.name.replace(/'/g, "\\'")}')" title="Claim item" style="color:var(--success)">📥</button>
+        <button class="item-card-btn item-card-award" data-action="claimFromTeam" data-call='{"stop":true,"a":[{"d":"itemId","int":true},{"d":"itemName"}]}' data-item-id="${item.id}" data-item-name="${escapeAttr(item.name)}" title="Claim item" style="color:var(--success)">📥</button>
         <div class="item-detail" data-item-name="${item.name}"></div>
       </div>`;
     }).join('');
@@ -479,6 +479,12 @@ let dlStep = 0;
 let dlSteps = [];
 let dlClassToLevel = null;
 
+// CSP: the de-level wizard used inline `onchange="someVar=this.value"`; the
+// dispatcher can only call functions, so these three own those assignments.
+function setDlClass(name) { dlClassToLevel = name; }
+function setDlTargetLevel(v) { dlChoices.target_level = v; }
+function setDlAbility(name, v) { dlChoices.abilities[name] = parseInt(v, 10) || 0; }
+
 async function openDeLevel() {
   const levelEl = document.querySelector('.badge-accent .editable[data-field="level"]');
   const currentLevel = levelEl ? parseInt(levelEl.textContent) : 1;
@@ -552,7 +558,7 @@ function renderDlClassPick(el) {
   for (const [clsName, clsLvl] of Object.entries(cl)) {
     const checked = dlClassToLevel === clsName;
     html += `<label style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:pointer">
-      <input type="radio" name="dl-class" value="${clsName}" ${checked ? 'checked' : ''} onchange="dlClassToLevel=this.value">
+      <input type="radio" name="dl-class" value="${clsName}" ${checked ? 'checked' : ''} data-action="setDlClass" data-call='{"a":[{"p":"value"}]}'>
       <strong>${clsName}</strong>
       <span style="font-size:0.75rem;color:var(--text-muted)">Lv ${clsLvl}</span>
     </label>`;
@@ -567,14 +573,14 @@ function renderDlTarget(el) {
   const currentLevel = dlData.current_level;
   let html = `<div>
     <p style="margin-bottom:1rem">Select a level to de-level down to:</p>
-    <select id="dl-target-select" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);margin-bottom:1rem" onchange="dlChoices.target_level=this.value">
+    <select id="dl-target-select" style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);margin-bottom:1rem" data-action="setDlTargetLevel" data-call='{"a":[{"p":"value"}]}'>
       <option value="">— Select target level —</option>`;
   for (let l = 1; l < currentLevel; l++) {
     const sel = dlChoices.target_level == l ? ' selected' : '';
     html += `<option value="${l}"${sel}>Level ${l}</option>`;
   }
   html += `</select>
-    <button class="btn btn-primary" onclick="loadDlDataAndAdvance()" style="width:100%">🔍 Load Preview</button>
+    <button class="btn btn-primary" data-action="loadDlDataAndAdvance" style="width:100%">🔍 Load Preview</button>
   </div>`;
   el.innerHTML = html;
 }
@@ -666,14 +672,14 @@ function renderDlAbilities(el) {
   let html = `<div>
     <p style="font-weight:600;margin-bottom:0.75rem">Revert Ability Scores</p>
     <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem">These levels included ASI improvements. Adjust ability scores down to what they were before those levels.</p>
-    <button class="btn btn-outline btn-sm" onclick="resetDlAbilities()" style="margin-bottom:1rem">🔄 Reset to Current</button>`;
+    <button class="btn btn-outline btn-sm" data-action="resetDlAbilities" style="margin-bottom:1rem">🔄 Reset to Current</button>`;
 
   for (const [name, value] of Object.entries(abilities)) {
     const currentVal = dlChoices.abilities[name] !== undefined ? dlChoices.abilities[name] : value;
     html += `<div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem">
       <label style="width:100px;font-weight:600">${name}</label>
       <input type="number" min="1" max="30" value="${currentVal}"
-        onchange="dlChoices.abilities['${name}']=parseInt(this.value)||0"
+        data-action="setDlAbility" data-call='{"a":[{"d":"ability"},{"p":"value"}]}' data-ability="${name}"
         style="width:80px;padding:0.35rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);text-align:center">
     </div>`;
   }

@@ -282,11 +282,11 @@ async function toggleItemExpand(btn) {
 function buildQtyRow(qty) {
   return `<div style="margin-top:0.4rem;display:flex;align-items:center;gap:0.3rem">
     <span class="detail-label">Qty</span>
-    <button class="qty-stepper" onclick="event.stopPropagation();stepQty(this, -1)">−</button>
+    <button class="qty-stepper" data-action="stepQty" data-call='{"stop":true,"a":[{"e":true},{"n":-1}]}'>−</button>
     <input type="number" class="qty-detail-input" value="${qty}" min="1" max="999"
       style="width:4ch;padding:0.1rem 0.2rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.65rem;-moz-appearance:textfield;appearance:textfield;text-align:center"
-      onchange="updateItemQty(this)" onclick="event.stopPropagation()">
-    <button class="qty-stepper" onclick="event.stopPropagation();stepQty(this, 1)">+</button>
+      data-action-map='{"change":"updateItemQty"}' data-call-map='{"change":{"stop":true,"a":[{"e":true}]}}'>
+    <button class="qty-stepper" data-action="stepQty" data-call='{"stop":true,"a":[{"e":true},{"n":1}]}'>+</button>
   </div>`;
 }
 
