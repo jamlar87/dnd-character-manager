@@ -75,19 +75,48 @@ function combatToggleCond(event, enId, name, desc, anchorEl) {
   popout.style.top = (rect.bottom - parentRect.top + 4) + 'px';
 }
 
+function combatCloseCondPicker() {
+  const el = document.getElementById('cond-picker-combat');
+  if (el) el.remove();
+}
+
+function combatPickCondition(enId, name) {
+  const c = (typeof STANDARD_CONDITIONS !== 'undefined' ? STANDARD_CONDITIONS : []).find(x => x.name === name);
+  combatCloseCondPicker();
+  combatAddCondition(enId, name, c ? c.desc : '');
+}
+
+function combatAddCustomCondition(enId) {
+  const inp = document.getElementById('custom-cond-name-combat');
+  const name = inp ? inp.value : '';
+  combatCloseCondPicker();
+  if (name) combatAddCondition(enId, name, '');
+}
+
+function combatPickExhaustion(enId, level) {
+  const e = (typeof EXHAUSTION_LEVELS !== 'undefined' ? EXHAUSTION_LEVELS : []).find(x => Number(x.level) === Number(level));
+  combatCloseCondPicker();
+  if (e) combatAddCondition(enId, 'Exhaustion ' + e.level, 'Level ' + e.level + ': ' + e.desc);
+}
+
+function combatBackToCondPicker(enId) {
+  combatCloseCondPicker();
+  combatOpenCondPicker(enId);
+}
+
 function combatOpenCondPicker(enId) {
   document.querySelectorAll('.cond-detail-popout').forEach(el => el.remove());
   let html = '<div class="cond-popout" id="cond-picker-combat" style="position:fixed;top:15%;left:50%;transform:translateX(-50%);z-index:2000;width:380px;max-height:70vh;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;box-shadow:0 4px 12px rgba(0,0,0,0.4)">';
-  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><strong style="font-size:0.75rem">Add Condition</strong><span onclick="document.getElementById(\'cond-picker-combat\').remove()" style="cursor:pointer;font-size:0.75rem">✕</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><strong style="font-size:0.75rem">Add Condition</strong><span data-action="combatCloseCondPicker" style="cursor:pointer;font-size:0.75rem">✕</span></div>';
   for (const c of STANDARD_CONDITIONS) {
     const style = CONDITION_COLORS[c.name] || 'var(--accent)';
     if (c.name === 'Exhaustion') {
-      html += '<div onclick="combatOpenExhaustionPicker('+enId+')" style="padding:0.25rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.1rem;font-size:0.65rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem"><span class="cond-badge" style="flex-shrink:0;background:'+style.split(';')[0]+';'+style.split(';')[1]+'">'+c.name+'</span><span style="color:var(--text-muted);font-size:0.72rem;flex:1;min-width:180px;word-wrap:break-word;line-height:1.3">Pick level 1–6…</span></div>';
+      html += `<div data-action="combatOpenExhaustionPicker" data-en-id="${enId}" data-call='{"a":[{"d":"en-id","int":true}]}' style="padding:0.25rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.1rem;font-size:0.65rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem"><span class="cond-badge" style="flex-shrink:0;background:${style.split(';')[0]};${style.split(';')[1]}">${c.name}</span><span style="color:var(--text-muted);font-size:0.72rem;flex:1;min-width:180px;word-wrap:break-word;line-height:1.3">Pick level 1–6…</span></div>`;
     } else {
-    html += '<div onclick="combatAddCondition('+enId+',\''+c.name+'\',\''+c.desc.replace(/'/g,"\\'")+'\');document.getElementById(\'cond-picker-combat\').remove()" style="padding:0.25rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.1rem;font-size:0.65rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem"><span class="cond-badge" style="flex-shrink:0;background:'+style.split(';')[0]+';'+style.split(';')[1]+'">'+c.name+'</span><span style="color:var(--text-muted);font-size:0.72rem;flex:1;min-width:180px;word-wrap:break-word;line-height:1.3">'+c.desc+'</span></div>';
+      html += `<div data-action="combatPickCondition" data-en-id="${enId}" data-name="${c.name.replace(/"/g, '&quot;')}" data-call='{"a":[{"d":"en-id","int":true},{"d":"name"}]}' style="padding:0.25rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.1rem;font-size:0.65rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem"><span class="cond-badge" style="flex-shrink:0;background:${style.split(';')[0]};${style.split(';')[1]}">${c.name}</span><span style="color:var(--text-muted);font-size:0.72rem;flex:1;min-width:180px;word-wrap:break-word;line-height:1.3">${c.desc}</span></div>`;
     }
   }
-  html += '<div style="margin-top:0.4rem;border-top:1px solid var(--border);padding-top:0.4rem"><input id="custom-cond-name-combat" placeholder="Custom condition…" style="width:100%;padding:0.25rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.65rem;margin-bottom:0.2rem"><button onclick="combatAddCondition('+enId+',document.getElementById(\'custom-cond-name-combat\').value,\'\');document.getElementById(\'cond-picker-combat\').remove()" style="width:100%;padding:0.2rem;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.65rem">Add Custom</button></div>';
+  html += `<div style="margin-top:0.4rem;border-top:1px solid var(--border);padding-top:0.4rem"><input id="custom-cond-name-combat" placeholder="Custom condition…" style="width:100%;padding:0.25rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.65rem;margin-bottom:0.2rem"><button data-action="combatAddCustomCondition" data-en-id="${enId}" data-call='{"a":[{"d":"en-id","int":true}]}' style="width:100%;padding:0.2rem;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.65rem">Add Custom</button></div>`;
   html += '</div>';
   document.body.insertAdjacentHTML('beforeend', html);
 }
@@ -95,11 +124,11 @@ function combatOpenCondPicker(enId) {
 function combatOpenExhaustionPicker(enId) {
   const el = document.getElementById('cond-picker-combat');
   if (!el) return;
-  el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><a href="#" onclick="event.preventDefault();document.getElementById(\'cond-picker-combat\').remove();combatOpenCondPicker('+enId+')" style="font-size:0.7rem;color:var(--text-muted)">← Back</a><strong style="font-size:0.75rem">Exhaustion Level</strong><span onclick="document.getElementById(\'cond-picker-combat\').remove()" style="cursor:pointer;font-size:0.75rem">✕</span></div>';
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><a href="#" data-action="combatBackToCondPicker" data-en-id="${enId}" data-call='{"prevent":1,"a":[{"d":"en-id","int":true}]}' style="font-size:0.7rem;color:var(--text-muted)">← Back</a><strong style="font-size:0.75rem">Exhaustion Level</strong><span data-action="combatCloseCondPicker" style="cursor:pointer;font-size:0.75rem">✕</span></div>`;
   for (const e of EXHAUSTION_LEVELS) {
-    const label = 'Exhaustion '+e.level;
+    const label = 'Exhaustion ' + e.level;
     const color = CONDITION_COLORS['Exhaustion'] || '#827717;color:#fff';
-    el.innerHTML += '<div onclick="combatAddCondition('+enId+',\''+label+'\', \'Level '+e.level+': '+e.desc.replace(/'/g,"\\'")+'\');document.getElementById(\'cond-picker-combat\').remove()" style="padding:0.25rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.1rem;font-size:0.65rem;display:flex;align-items:center;gap:0.4rem"><span class="cond-badge" style="flex-shrink:0;background:'+color.split(';')[0]+';'+color.split(';')[1]+'">'+label+'</span><span style="color:var(--text-muted);font-size:0.72rem;flex:1">'+e.desc+'</span></div>';
+    el.innerHTML += `<div data-action="combatPickExhaustion" data-en-id="${enId}" data-level="${Number(e.level)}" data-call='{"a":[{"d":"en-id","int":true},{"d":"level","int":true}]}' style="padding:0.25rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.1rem;font-size:0.65rem;display:flex;align-items:center;gap:0.4rem"><span class="cond-badge" style="flex-shrink:0;background:${color.split(';')[0]};${color.split(';')[1]}">${label}</span><span style="color:var(--text-muted);font-size:0.72rem;flex:1">${e.desc}</span></div>`;
   }
 }
 

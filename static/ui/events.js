@@ -46,7 +46,10 @@
   // focusin/focusout (not focus/blur) because those do not bubble.
   var TYPES = ['click', 'change', 'input', 'submit', 'dragover', 'drop',
                'dragstart', 'dragend', 'dragleave', 'keydown',
-               'focusin', 'focusout'];
+               'focusin', 'focusout',
+               // error does not bubble: init() binds it in the capture phase so a
+               // broken thumbnail can still be delegated instead of carrying onerror=.
+               'error'];
 
   function register(map) {
     Object.keys(map).forEach(function (name) {
@@ -280,7 +283,7 @@
 
   function init() {
     TYPES.forEach(function (type) {
-      document.addEventListener(type, dispatch, false);
+      document.addEventListener(type, dispatch, type === 'error');
     });
   }
 

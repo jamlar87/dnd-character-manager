@@ -43,6 +43,10 @@ function mapBook(m) {
   return m.source_manual ? (_bookLabels[m.source_manual] || m.source_manual) : 'No source book';
 }
 
+function mapThumbFailed(el) {
+  if (el) el.style.display = 'none';
+}
+
 function mapThumb(m) {
   // 689 rows must not mean 689 full-size images: the thumb is 96px WebP, generated once and cached
   // on disk under the art's content hash. `loading="lazy"` is what makes it safe — only the rows in
@@ -51,7 +55,7 @@ function mapThumb(m) {
   const hash = String(m.image_path).replace(/^.*-([0-9a-f]{6,})\\.[a-z]+$/i, '$1');
   return `<img src="/api/dm/map/${m.id}/thumb?size=96&v=${encodeURIComponent(hash)}"
     alt="" loading="lazy" decoding="async"
-    onerror="this.style.display='none'"
+    data-action-map='{"error":"mapThumbFailed"}'
     style="width:52px;height:52px;flex:0 0 52px;object-fit:contain;border-radius:4px;background:var(--bg);border:1px solid var(--border)">`;
 }
 
@@ -78,7 +82,7 @@ function mapRow(m) {
       ${src}
     </span>
     <a class="btn btn-primary btn-sm" href="/dm-map/${m.id}" style="flex:0 0 auto">Open</a>
-    <button class="btn btn-danger btn-sm" style="flex:0 0 auto;padding:.15rem .4rem" title="Delete this map" onclick="deleteMap(${m.id})">✕</button>
+    <button class="btn btn-danger btn-sm" style="flex:0 0 auto;padding:.15rem .4rem" title="Delete this map" data-action="deleteMap" data-map-id="${Number(m.id)}" data-call='{"a":[{"d":"map-id","int":true}]}'>✕</button>
   </div>`;
 }
 
@@ -109,7 +113,7 @@ function renderMapList() {
     // while searching, sections open themselves: a hit you have to expand twice is not a hit
     const open = searching || _openBooks.has(book);
     html += `<div style="margin-bottom:.5rem;border:1px solid var(--border);border-radius:6px;overflow:hidden">
-      <button type="button" onclick="toggleMapBook(${bi})"
+      <button type="button" data-action="toggleMapBook" data-bi="${bi}" data-call='{"a":[{"d":"bi","int":true}]}'
         aria-expanded="${open}" style="width:100%;display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card-bg);border:0;border-radius:0;color:var(--text);cursor:pointer;font:inherit;text-align:left">
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${open ? '▾' : '▸'} <strong>${dmEsc(book)}</strong></span>
         <span style="font-size:.75rem;color:var(--text-muted)">${items.length} map${items.length === 1 ? '' : 's'}</span>
@@ -121,7 +125,7 @@ function renderMapList() {
       ${shown.length} of ${maps.length} map${maps.length === 1 ? '' : 's'}${searching ? ' matching “' + dmEsc(_mapFilter) + '”' : ''}
     </p>
     <input id="mapSearch" type="search" placeholder="Search maps by name or book…" value="${dmEsc(_mapFilter)}"
-      oninput="filterMaps(this.value)"
+      data-action-map='{"input":"filterMaps"}' data-call='{"a":[{"p":"value"}]}'
       style="width:100%;max-width:26rem;margin-bottom:.6rem;padding:.35rem .5rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.85rem">
     ${html || '<p style="font-size:.85rem;color:var(--text-muted)">No maps match that search.</p>'}`;
 }
