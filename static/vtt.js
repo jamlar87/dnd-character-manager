@@ -1201,7 +1201,8 @@
           var bits = [];
           if (t.hp_max) bits.push('HP ' + (t.hp_current == null ? '?' : t.hp_current) + '/' + t.hp_max);
           if (t.hidden) bits.push('hidden');
-          return '<button type="button" data-token="' + t.id + '" onclick="VTT.centreOn(' + t.id + ')" ' +
+          return '<button type="button" data-token="' + t.id + '" data-action="vttAct"' +
+            ' data-call=\'{"a":[{"s":"centreOn"},{"d":"token","int":true}]}\' ' +
             'style="display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;' +
             'padding:.28rem .4rem;cursor:pointer;color:var(--text);font:inherit;font-size:.8rem">' +
             '<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
@@ -1249,19 +1250,29 @@
       '<h4 style="margin:.2rem 0">' + (t.label || t.ref_name || 'Token') + '</h4>' +
       '<div style="font-size:.7rem;color:var(--text-muted);margin-bottom:.3rem">' + t.kind + '</div>' +
       '<div class="vtt-row"><span>HP</span>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.bumpHp(' + t.id + ',-5)">−5</button>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.bumpHp(' + t.id + ',-1)">−1</button>' +
+        '<button class="btn btn-outline btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"bumpHp"},{"d":"token","int":true},{"g":"-5"}]}\'>−5</button>' +
+        '<button class="btn btn-outline btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"bumpHp"},{"d":"token","int":true},{"g":"-1"}]}\'>−1</button>' +
         '<strong>' + (t.hp_current || 0) + '/' + (t.hp_max || 0) + '</strong>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.bumpHp(' + t.id + ',1)">+1</button>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.bumpHp(' + t.id + ',5)">+5</button></div>' +
+        '<button class="btn btn-outline btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"bumpHp"},{"d":"token","int":true},{"g":"1"}]}\'>+1</button>' +
+        '<button class="btn btn-outline btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"bumpHp"},{"d":"token","int":true},{"g":"5"}]}\'>+5</button></div>' +
       '<div class="vtt-row"><span>Size</span>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.resize(' + t.id + ',-1)">−</button>' +
+        '<button class="btn btn-outline btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"resize"},{"d":"token","int":true},{"g":"-1"}]}\'>−</button>' +
         '<span>' + (t.w || 1) + '×' + (t.h || 1) + '</span>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.resize(' + t.id + ',1)">+</button>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.toggleHidden(' + t.id + ')">' + (t.hidden ? '👁 Show' : '🙈 Hide') + '</button></div>' +
+        '<button class="btn btn-outline btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"resize"},{"d":"token","int":true},{"g":"1"}]}\'>+</button>' +
+        '<button class="btn btn-outline btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"toggleHidden"},{"d":"token","int":true}]}\'>' + (t.hidden ? '👁 Show' : '🙈 Hide') + '</button></div>' +
       '<div class="vtt-row"><input id="vttLabel" value="' + (t.label || '').replace(/"/g, '&quot;') + '" placeholder="label" ' +
-        'onchange="VTT.updateToken(' + t.id + ',{label:this.value})" style="flex:1;min-width:0"></div>' +
-      '<div class="vtt-row"><button class="btn btn-danger btn-sm" onclick="VTT.removeToken(' + t.id + ')">Remove token</button></div>';
+        'data-token="' + t.id + '" data-action-map=\'{"change":"vttAct"}\'' +
+        ' data-call-map=\'{"change":{"a":[{"s":"setLabel"},{"d":"token","int":true},{"e":true}]}}\'' +
+        ' style="flex:1;min-width:0"></div>' +
+      '<div class="vtt-row"><button class="btn btn-danger btn-sm" data-token="' + t.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"removeToken"},{"d":"token","int":true}]}\'>Remove token</button></div>';
   }
 
   function bumpHp(id, delta) {
@@ -1286,11 +1297,14 @@
     var scenes = state.map && state.map.scenes ? state.map.scenes : [];
     var html = '<h4 style="margin:.2rem 0">💾 Setups</h4>' +
       '<div class="vtt-row"><input id="vttSceneName" placeholder="name this setup" style="flex:1;min-width:0">' +
-      '<button class="btn btn-outline btn-sm" onclick="VTT.snapshot()">Save</button></div>';
+      '<button class="btn btn-outline btn-sm" data-action="vttAct"' +
+      ' data-call=\'{"a":[{"s":"snapshot"}]}\'>Save</button></div>';
     html += scenes.length ? scenes.map(function (s) {
       return '<div class="vtt-row"><span style="flex:1;min-width:0;font-size:.8rem">' + s.name + '</span>' +
-        '<button class="btn btn-outline btn-sm" onclick="VTT.restoreScene(' + s.id + ')">Restore</button>' +
-        '<button class="btn btn-danger btn-sm" onclick="VTT.deleteScene(' + s.id + ')">✕</button></div>';
+        '<button class="btn btn-outline btn-sm" data-scene="' + s.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"restoreScene"},{"d":"scene","int":true}]}\'>Restore</button>' +
+        '<button class="btn btn-danger btn-sm" data-scene="' + s.id + '" data-action="vttAct"' +
+        ' data-call=\'{"a":[{"s":"deleteScene"},{"d":"scene","int":true}]}\'>✕</button></div>';
     }).join('') : '<p style="font-size:.75rem;color:var(--text-muted)">No saved setups yet.</p>';
     host.innerHTML = html;
   }
@@ -1866,6 +1880,25 @@
     }
     resizeCanvas();
   }
+
+  // Delegated entry point for the markup this file builds. CSP forbids the
+  // inline onclick those rows used to carry, and the delegator resolves a plain
+  // function name — never a dotted one like "VTT.bumpHp". So the row carries
+  // data-action="vttAct" plus a data-call token listing the method to run and
+  // the token/scene id to run it on.
+  function vttAct(name, ref, arg) {
+    if (name === 'snapshot') return snapshot();
+    if (name === 'setLabel') return updateToken(ref, { label: arg && arg.value });
+    var table = {
+      centreOn: centreOn, bumpHp: bumpHp, resize: resizeToken,
+      toggleHidden: toggleHidden, removeToken: removeToken,
+      restoreScene: restoreScene, deleteScene: deleteScene
+    };
+    var fn = table[name];
+    if (typeof fn !== 'function') return;
+    return fn(ref, arg);
+  }
+  window.vttAct = vttAct;
 
   window.VTT = {
     init: init, redraw: redraw, zoomBy: zoomBy, rotateBy: rotateBy, flipHex: flipHex, fit: fit, toggleGrid: toggleGrid,
