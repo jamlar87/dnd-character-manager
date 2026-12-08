@@ -28,8 +28,8 @@ function startAsiEdit(level) {
   }
   
   let html = `<div style="margin-bottom:1rem">
-    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;padding:0.5rem;border:1px solid ${!isFeat ? 'var(--accent)' : 'var(--border)'};border-radius:6px;margin-bottom:0.5rem" onclick="document.getElementById('asi-edit-feat').style.display='none';document.getElementById('asi-edit-abilities').style.display='';this.style.borderColor='var(--accent)'">
-      <input type="radio" name="asi-type" ${!isFeat ? 'checked' : ''} onchange="document.getElementById('asi-edit-feat').style.display='none';document.getElementById('asi-edit-abilities').style.display=''"> 
+    <label class="asi-type-label" data-mode="abilities" data-action-map='{"click":"asiPickMode","change":"asiPickMode"}' style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;padding:0.5rem;border:1px solid ${!isFeat ? 'var(--accent)' : 'var(--border)'};border-radius:6px;margin-bottom:0.5rem">
+      <input type="radio" name="asi-type" ${!isFeat ? 'checked' : ''}> 
       <strong>Ability Score Increase</strong> (+2 / +1)
     </label>
     <div id="asi-edit-abilities" style="${isFeat ? 'display:none' : ''};padding:0.5rem;background:var(--bg);border-radius:6px">
@@ -47,14 +47,14 @@ function startAsiEdit(level) {
       </div>
     </div>
     
-    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;padding:0.5rem;border:1px solid ${isFeat ? 'var(--accent)' : 'var(--border)'};border-radius:6px" onclick="document.getElementById('asi-edit-abilities').style.display='none';document.getElementById('asi-edit-feat').style.display='';this.style.borderColor='var(--accent)'">
-      <input type="radio" name="asi-type" ${isFeat ? 'checked' : ''} onchange="document.getElementById('asi-edit-abilities').style.display='none';document.getElementById('asi-edit-feat').style.display=''"> 
+    <label class="asi-type-label" data-mode="feat" data-action-map='{"click":"asiPickMode","change":"asiPickMode"}' style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;padding:0.5rem;border:1px solid ${isFeat ? 'var(--accent)' : 'var(--border)'};border-radius:6px">
+      <input type="radio" name="asi-type" ${isFeat ? 'checked' : ''}> 
       <strong>Take a Feat</strong>
     </label>
     <div id="asi-edit-feat" style="${isFeat ? '' : 'display:none'};padding:0.5rem;background:var(--bg);border-radius:6px">
       <div class="form-group"><label>Search feats:</label>
         <input id="asi-edit-feat-search" type="text" placeholder="Type to filter feats..." style="width:100%;padding:0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);margin-bottom:0.5rem"
-          oninput="filterAsiFeats()">
+          data-action="filterAsiFeats">
       </div>
       <div id="asi-edit-feat-list" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:4px">
         ${KNOWN_FEATS.map(f => {
@@ -63,10 +63,8 @@ function startAsiEdit(level) {
           const prereq = d.prereq || '';
           const src = d.source || '';
           const sel = curFeat === f ? 'selected' : '';
-          return `<div class="asi-feat-option ${sel}" data-feat="${f.replace(/"/g,'&quot;')}" onclick="selectAsiFeat(this,'${f.replace(/'/g,"\\'")}')"
-            style="padding:0.5rem 0.6rem;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.1s;${sel ? 'background:var(--accent2);border-left:3px solid var(--accent);' : ''}"
-            onmouseenter="if(!this.classList.contains('selected'))this.style.background='rgba(255,255,255,0.03)'"
-            onmouseleave="if(!this.classList.contains('selected'))this.style.background=''">
+          return `<div class="asi-feat-option ${sel}" data-feat="${f.replace(/"/g,'&quot;')}" data-action="selectAsiFeat" data-call='{"a":[{"e":true},{"d":"feat"}]}'
+            style="padding:0.5rem 0.6rem;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.1s;${sel ? 'background:var(--accent2);border-left:3px solid var(--accent);' : ''}">
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem">
               <strong style="font-size:0.85rem">${f}</strong>
               <span style="font-size:0.65rem;color:var(--text-muted);flex-shrink:0">${src}</span>
@@ -101,7 +99,7 @@ function startExpertiseEdit() {
   let html = '';
   EXPERTISE_OPTIONS.forEach(opt => {
     const sel = _expPicks.includes(opt);
-    html += `<div class="exp-opt-row" data-opt="${opt.replace(/"/g,'&quot;')}" onclick="toggleExpPick(this,'${opt.replace(/'/g,"\\'")}')"
+    html += `<div class="exp-opt-row" data-opt="${opt.replace(/"/g,'&quot;')}" data-action="toggleExpPick" data-call='{"a":[{"e":true},{"d":"opt"}]}'
       style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem;border:1px solid ${sel ? 'var(--accent)' : 'var(--border)'};border-radius:6px;cursor:pointer;transition:border-color 0.15s;${sel ? 'background:var(--accent2)' : ''}">
       <span style="font-size:0.85rem;flex:1">${opt}</span>
       <span class="exp-check" style="font-size:0.9rem">${sel ? '✅' : '⬜'}</span>
@@ -123,7 +121,7 @@ function toggleExpPick(el, opt) {
     if (_expPicks.length >= EXPERTISE_COUNT) {
       // Remove first pick to make room
       const old = _expPicks.shift();
-      const oldEl = document.querySelector(`.exp-opt-row[data-opt="${old.replace(/"/g,'&quot;')}"]`);
+      const oldEl = old ? document.querySelector(`.exp-opt-row[data-opt="${old.replace(/"/g,'&quot;')}"]`) : null;
       if (oldEl) {
         oldEl.style.borderColor = 'var(--border)';
         oldEl.style.background = '';
@@ -252,8 +250,8 @@ function editFeature(idx) {
   if (body.querySelector('textarea')) return; // already editing
   body.innerHTML = `<textarea id="feat-edit-${idx}" style="width:100%;min-height:80px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:0.5rem;border-radius:4px;font-family:var(--font);font-size:0.85rem">${current.replace(/`/g,'\\`').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea>
     <div style="margin-top:0.3rem;display:flex;gap:0.3rem">
-      <button class="btn btn-primary btn-sm" onclick="saveFeature(${idx})">Save</button>
-      <button class="btn btn-outline btn-sm" onclick="cancelFeature(${idx})">Cancel</button>
+      <button class="btn btn-primary btn-sm" data-action="saveFeature" data-call='{"a":[{"n":${idx}}]}'>Save</button>
+      <button class="btn btn-outline btn-sm" data-action="cancelFeature" data-call='{"a":[{"n":${idx}}]}'>Cancel</button>
     </div>`;
 }
 
@@ -294,8 +292,8 @@ async function toggleMagicInitiateUse(level) {
 function setupMagicInitiate(level) {
   // Build a modal to configure Magic Initiate
   const classes = ['Bard','Cleric','Druid','Sorcerer','Warlock','Wizard'];
-  let html = `<div id="mi-modal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)this.remove()">
-    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;max-width:500px;width:90%;max-height:80vh;overflow-y:auto" onclick="event.stopPropagation()">
+  let html = `<div id="mi-modal" data-action="removeSelf" data-call='{"a":[{"e":true}],"ifTarget":true}' style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center">
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;max-width:500px;width:90%;max-height:80vh;overflow-y:auto">
       <h3 style="margin:0 0 1rem">Magic Initiate — Level ${level}</h3>
       <label style="font-weight:600;display:block;margin-bottom:0.3rem">Choose a class:</label>
       <select id="mi-class" style="width:100%;padding:0.4rem;margin-bottom:1rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">`;
@@ -303,8 +301,8 @@ function setupMagicInitiate(level) {
   html += `</select>
       <div id="mi-spells" style="margin-bottom:1rem"><p style="color:var(--text-muted);font-size:0.8rem">Select a class first to load spells</p></div>
       <div style="display:flex;gap:0.5rem;justify-content:flex-end">
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('mi-modal').remove()">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="saveMagicInitiate(${level})">Save</button>
+        <button class="btn btn-outline btn-sm" data-action="removeById" data-call='{"a":[{"s":"mi-modal"}]}'>Cancel</button>
+        <button class="btn btn-primary btn-sm" data-action="saveMagicInitiate" data-call='{"a":[{"n":${level}}]}'>Save</button>
       </div>
     </div>
   </div>`;
@@ -327,7 +325,7 @@ async function loadMISpells() {
     if (cantrips.length) {
       html += '<p style="font-weight:600;margin-bottom:0.3rem;font-size:0.85rem">Cantrips <span style="font-weight:400;color:var(--text-muted);font-size:0.75rem">(pick 2)</span></p>';
       cantrips.forEach(s => {
-        html += `<label style="display:block;font-size:0.8rem;margin:0.1rem 0;cursor:pointer"><input type="checkbox" class="mi-cantrip" value="${s.name}" onchange="limitMICantrips()"> ${s.name}</label>`;
+        html += `<label style="display:block;font-size:0.8rem;margin:0.1rem 0;cursor:pointer"><input type="checkbox" class="mi-cantrip" value="${s.name}" data-action="limitMICantrips"> ${s.name}</label>`;
       });
     }
     if (l1spells.length) {
@@ -386,14 +384,14 @@ function setupFeatConfig(featName, level) {
 
   let opts = '';
   setup.choices.forEach(c => { opts += `<option value="${c}">${c}</option>`; });
-  const html = `<div id="fc-modal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)this.remove()">
-    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;max-width:400px;width:90%" onclick="event.stopPropagation()">
+  const html = `<div id="fc-modal" data-action="removeSelf" data-call='{"a":[{"e":true}],"ifTarget":true}' style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center">
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;max-width:400px;width:90%">
       <h3 style="margin:0 0 1rem">${featName} — Level ${level}</h3>
       <label style="font-weight:600;display:block;margin-bottom:0.3rem">${setup.label}:</label>
       <select id="fc-choice" style="width:100%;padding:0.4rem;margin-bottom:1rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text)">${opts}</select>
       <div style="display:flex;gap:0.5rem;justify-content:flex-end">
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('fc-modal').remove()">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="saveFeatConfig('${key}','${featName.replace(/'/g,"\\'")}','${setup.field}')">Save</button>
+        <button class="btn btn-outline btn-sm" data-action="removeById" data-call='{"a":[{"s":"fc-modal"}]}'>Cancel</button>
+        <button class="btn btn-primary btn-sm" data-action="saveFeatConfig" data-call='{"a":[{"s":"${key}"},{"s":""},{"s":"${setup.field}"}]}'>Save</button>
       </div>
     </div>
   </div>`;
@@ -407,18 +405,18 @@ function setupMartialAdeptModal(featName, level, setup) {
   let manList = '';
   for (const [k, v] of Object.entries(MANEUVER_OPTIONS)) {
     manList += `<div class="ma-man-opt card" data-key="${k}" style="cursor:pointer;padding:0.4rem 0.6rem;margin-bottom:0.25rem;border:1px solid var(--border);border-radius:6px;font-size:0.85rem"
-      onclick="toggleMaManeuver(this,'${k}')">
+      data-action="toggleMaManeuver" data-call='{"a":[{"e":true},{"d":"key"}]}'>
       <strong>${v.name}</strong><br><span style="font-size:0.75rem;color:var(--text-muted)">${v.desc}</span>
     </div>`;
   }
-  const html = `<div id="fc-modal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)this.remove()">
-    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;max-width:500px;width:90%;max-height:80vh;overflow-y:auto" onclick="event.stopPropagation()">
+  const html = `<div id="fc-modal" data-action="removeSelf" data-call='{"a":[{"e":true}],"ifTarget":true}' style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center">
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;max-width:500px;width:90%;max-height:80vh;overflow-y:auto">
       <h3 style="margin:0 0 0.5rem">${featName} — Level ${level}</h3>
       <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem">${setup.label} (<span id="ma-count">0</span> / ${setup.picks} selected)</p>
       <div id="ma-maneuver-list">${manList}</div>
       <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:1rem">
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('fc-modal').remove()">Cancel</button>
-        <button class="btn btn-primary btn-sm" id="ma-save-btn" disabled onclick="saveMaConfig('${key}','${featName.replace(/'/g,"\\'")}')">Save</button>
+        <button class="btn btn-outline btn-sm" data-action="removeById" data-call='{"a":[{"s":"fc-modal"}]}'>Cancel</button>
+        <button class="btn btn-primary btn-sm" id="ma-save-btn" disabled data-action="saveMaConfig" data-call='{"a":[{"s":"${key}"},{"s":""}]}'>Save</button>
       </div>
     </div>
   </div>`;
@@ -645,3 +643,31 @@ function resetShortRestFeatures() {
   });
 }
 
+// ── Delegated handlers for the markup strings above (no inline `on*=` under CSP) ──
+// data-action="asiPickMode": flips the ASI editor between ability scores and a feat.
+function asiPickMode(el) {
+  const wantFeat = (el.dataset.mode || '') === 'feat';
+  const ab = document.getElementById('asi-edit-abilities');
+  const fe = document.getElementById('asi-edit-feat');
+  if (!ab || !fe) return;
+  ab.style.display = wantFeat ? 'none' : '';
+  fe.style.display = wantFeat ? '' : 'none';
+  document.querySelectorAll('.asi-type-label').forEach(l => {
+    const isFeatLabel = l.dataset.mode === 'feat';
+    l.style.borderColor = isFeatLabel === wantFeat ? 'var(--accent)' : 'var(--border)';
+  });
+  const radio = el.querySelector('input[name="asi-type"]');
+  if (radio && !radio.checked) radio.checked = true;
+}
+
+// Remove the element itself — used by modal backdrops that only close when the
+// backdrop itself was clicked (data-call carries {"ifTarget":true}).
+function removeSelf(el) {
+  if (el && el.remove) el.remove();
+}
+
+// Remove a fixed element by id — the Cancel button in the generated modals.
+function removeById(id) {
+  const node = id ? document.getElementById(id) : null;
+  if (node) node.remove();
+}

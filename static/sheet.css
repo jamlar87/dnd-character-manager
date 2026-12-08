@@ -223,6 +223,9 @@
 /* condition picker rows — hover used to be inline onmouseover/onmouseout */
 .cond-opt { transition: background 0.12s; }
 .cond-opt:hover { background: var(--bg); }
+/* ASI feat picker rows — hover used to be inline onmouseenter/onmouseleave.
+   A selected row carries an inline background, which outranks this rule. */
+.asi-feat-option:hover { background: rgba(255,255,255,0.03); }
 .cond-popout { position: fixed; z-index: 1001; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; min-width: 180px; max-width: 280px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size:0.72rem; }
 .cond-popout .cond-desc { color: var(--text-muted); margin: 0.3rem 0; line-height: 1.4; }
 .cond-popout .cond-dismiss { display: block; margin-top: 0.4rem; width: 100%; padding: 0.2rem; border: 1px solid var(--danger); border-radius: 4px; background: transparent; color: var(--danger); cursor: pointer; font-size:0.72rem; }
