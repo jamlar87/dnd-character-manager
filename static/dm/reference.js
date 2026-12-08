@@ -52,7 +52,7 @@ function renderManualGroups() {
         + '</div>';
     }).join('');
     return '<div class="card" style="margin-bottom:0.5rem">'
-      + '<div class="collapse-header" onclick="toggleCollapse(this)" style="margin:0;padding:0.5rem 0.75rem;border:none;display:flex;align-items:center;gap:0.5rem;justify-content:space-between">'
+      + '<div class="collapse-header" data-action="toggleCollapse" style="margin:0;padding:0.5rem 0.75rem;border:none;display:flex;align-items:center;gap:0.5rem;justify-content:space-between">'
       + '<span style="display:flex;align-items:center;gap:0.4rem">'
       + '<span class="collapse-arrow">▶</span>'
       + '<span style="font-size:0.9rem;font-weight:600">' + esc(group.g) + '</span>'
@@ -85,7 +85,7 @@ function renderSpellCards() {
       : '';
     return '<div class="monster-card" data-name="' + name.toLowerCase() + '" data-level="' + esc(s.lv) + '"'
       + ' data-school="' + esc(s.sc) + '" data-source="' + src + '" data-classes="' + esc(s.cls) + '"'
-      + ' onclick="showSpell(\'' + esc(s.i) + '\')">'
+      + ' data-action="showSpell" data-spell-id="' + esc(s.i) + '" data-call=\'{"a":[{"d":"spell-id"}]}\'>'
       + '<div class="m-name">' + name + '</div>'
       + '<div class="m-type">' + lvl + ' · ' + esc(s.scd || 'Unknown')
       + (s.rit ? '<span style="color:var(--accent)"> · Ritual</span>' : '')
@@ -146,7 +146,7 @@ function renderTrapCards() {
       + '<div class="trap-meta">' + stats + '</div>'
       + badge + detail
       + '<div style="display:flex;gap:0.3rem;align-items:center;margin-top:0.4rem">'
-      + '<button class="trap-expand-btn" onclick="event.stopPropagation();toggleTrapDetail(this)" style="font-size:0.7rem;color:var(--accent);background:none;border:none;cursor:pointer;padding:0">▶ Expand</button>'
+      + '<button class="trap-expand-btn" data-action="toggleTrapDetail" data-call=\'{"stop":1,"a":[{"e":1}]}\' style="font-size:0.7rem;color:var(--accent);background:none;border:none;cursor:pointer;padding:0">▶ Expand</button>'
       + '</div></div>';
   });
   // Reference traps first, the DM's own traps after — the order the server used.
@@ -192,7 +192,7 @@ function renderManualNpcRows() {
       + hpLine + srcBadge + notes
       + '</div>'
       + '<div class="npc-actions">'
-      + '<button class="btn btn-accent btn-sm" onclick="buildNpcToCharacter(' + n.id + ', \'' + nameJs + '\')"'
+      + '<button class="btn btn-accent btn-sm" data-action="buildNpcToCharacter" data-npc-id="' + Number(n.id) + '" data-npc-name="' + esc(n.n) + '" data-call=\'{"a":[{"d":"npc-id","int":true},{"d":"npc-name"}]}\''
       + ' title="Build full character sheet from this NPC">🛠️ Build</button>'
       + '<span style="font-size:0.7rem;color:var(--text-muted)">read-only</span>'
       + '</div></div>';
@@ -285,7 +285,7 @@ async function showMonster(index) {
     if (m.languages) defHtml += `<p><strong>Languages:</strong> ${m.languages}</p>`;
     if (m.senses) defHtml += `<p><strong>Senses:</strong> ${Object.entries(m.senses).map(([k,v]) => k.replace(/_/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase()) + ' ' + v).join(', ')}</p>`;
     if (defHtml) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🛡️ Defenses</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🛡️ Defenses</h3></div>`;
       html += `<div class="collapse-body">${defHtml}</div>`;
     }
 
@@ -302,7 +302,7 @@ async function showMonster(index) {
 
     // Special abilities / traits
     if (m.special_abilities && m.special_abilities.length) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🧬 Traits (${m.special_abilities.length})</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🧬 Traits (${m.special_abilities.length})</h3></div>`;
       html += `<div class="collapse-body">`;
       m.special_abilities.forEach(a => {
         const badge = actionBadge(a.name, a.desc);
@@ -313,7 +313,7 @@ async function showMonster(index) {
 
     // Actions
     if (m.actions && m.actions.length) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">⚔️ Actions (${m.actions.length})</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">⚔️ Actions (${m.actions.length})</h3></div>`;
       html += `<div class="collapse-body">`;
       m.actions.forEach(a => {
         const badge = actionBadge(a.name, a.desc);
@@ -332,7 +332,7 @@ async function showMonster(index) {
 
     // Reactions
     if (m.reactions && m.reactions.length) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">↻ Reactions (${m.reactions.length})</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">↻ Reactions (${m.reactions.length})</h3></div>`;
       html += `<div class="collapse-body">`;
       m.reactions.forEach(a => {
         html += `<div style="margin-bottom:0.4rem;font-size:0.85rem"><span class="action-badge">↻ Reaction</span> <strong>${a.name}.</strong> ${a.desc}</div>`;
@@ -342,7 +342,7 @@ async function showMonster(index) {
 
     // Legendary actions
     if (m.legendary_actions && m.legendary_actions.length) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">👑 Legendary Actions (${m.legendary_actions.length})</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">👑 Legendary Actions (${m.legendary_actions.length})</h3></div>`;
       html += `<div class="collapse-body">`;
       if (m.legendary_desc) html += `<p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem">${m.legendary_desc}</p>`;
       m.legendary_actions.forEach(a => {
@@ -353,7 +353,7 @@ async function showMonster(index) {
 
     // Lair actions
     if (m.lair_actions && m.lair_actions.length) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🏰 Lair Actions (${m.lair_actions.length})</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🏰 Lair Actions (${m.lair_actions.length})</h3></div>`;
       html += `<div class="collapse-body">`;
       if (m.lair_desc) html += `<p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem">${m.lair_desc}</p>`;
       m.lair_actions.forEach(a => {
@@ -441,7 +441,7 @@ async function showSpell(index) {
 
     // Higher levels
     if (s.higher_level && s.higher_level.length) {
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">⬆️ At Higher Levels</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">⬆️ At Higher Levels</h3></div>`;
       html += `<div class="collapse-body">`;
       s.higher_level.forEach(p => { html += `<p style="margin:0.4rem 0;font-size:0.9rem">${p}</p>`; });
       html += `</div>`;
@@ -451,7 +451,7 @@ async function showSpell(index) {
     if (s.damage && s.damage.damage_at_character_level) {
       const scale = s.damage.damage_at_character_level;
       const rows = Object.entries(scale).map(([lvl, dice]) => `<tr><td style="padding:0.2rem 0.6rem 0.2rem 0">${lvl === '0' ? 'Cantrip' : 'Level ' + lvl}</td><td style="padding:0.2rem 0.6rem"><strong>${dice}</strong></td></tr>`).join('');
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🎲 Damage Scaling</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🎲 Damage Scaling</h3></div>`;
       html += `<div class="collapse-body"><table class="dm-table" style="width:auto"><tbody>${rows}</tbody></table></div>`;
     }
 
@@ -459,7 +459,7 @@ async function showSpell(index) {
     if (s.damage && s.damage.damage_at_slot_level) {
       const scale = s.damage.damage_at_slot_level;
       const rows = Object.entries(scale).map(([lvl, dice]) => `<tr><td style="padding:0.2rem 0.6rem 0.2rem 0">Slot ${lvl}</td><td style="padding:0.2rem 0.6rem"><strong>${dice}</strong></td></tr>`).join('');
-      html += `<div class="collapse-header" onclick="toggleCollapse(this)"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🎲 Slot Scaling</h3></div>`;
+      html += `<div class="collapse-header" data-action="toggleCollapse"><span class="collapse-arrow open">▶</span><h3 style="margin:0;border:none;padding:0">🎲 Slot Scaling</h3></div>`;
       html += `<div class="collapse-body"><table class="dm-table" style="width:auto"><tbody>${rows}</tbody></table></div>`;
     }
 

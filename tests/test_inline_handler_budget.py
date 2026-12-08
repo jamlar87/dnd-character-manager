@@ -41,7 +41,7 @@ _HANDLER_IN_JS = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
 # sheet/features.js, 187 after the sheet/edit.js pickers, 159 after the sheet
 # sub-modules, 147 after vtt.js, 124 after dm/loot.js + dm/combat.js.
 # Lower this as files migrate.
-_JS_BUDGET = 83
+_JS_BUDGET = 70
 
 
 def _template_hits():
