@@ -38,7 +38,7 @@ _HANDLER_IN_JS = re.compile(r"\son(click|change|input|submit|keydown|keyup|"
 
 # Measured Dec 2026: 298 across 32 files, 262 after sheet/inventory-ui.js.
 # Lower this as files migrate.
-_JS_BUDGET = 262
+_JS_BUDGET = 246
 
 
 def _template_hits():

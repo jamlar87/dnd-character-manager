@@ -5,21 +5,30 @@ const CONDITION_COLORS = window.DND_CONDITIONS.colors;
 const STANDARD_CONDITIONS = window.DND_CONDITIONS.list;
 const EXHAUSTION_LEVELS = window.DND_CONDITIONS.exhaustionLevels;
 
+// Escape a value for a data-* attribute. Condition descriptions carry
+// apostrophes ("the creature's speed"), which used to be backslash-escaped for
+// a JS string literal; in an attribute they need entity escaping instead.
+function condAttr(value) {
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function openConditionPicker() {
   let html = '<div class="cond-popout" id="cond-picker" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2000;width:380px;max-width:92vw;max-height:75vh;overflow-y:auto;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:0.8rem;box-shadow:0 4px 12px rgba(0,0,0,0.4)">';
-  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><strong style="font-size:0.8rem">Add Condition</strong><span onclick="closeConditionPicker()" style="cursor:pointer;font-size:0.8rem">✕</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><strong style="font-size:0.8rem">Add Condition</strong><span data-action="closeConditionPicker" style="cursor:pointer;font-size:0.8rem">✕</span></div>';
   for (const c of STANDARD_CONDITIONS) {
     if (c.name === 'Exhaustion') {
-      html += '<div onclick="openExhaustionPicker()" style="padding:0.3rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.15rem;font-size:0.68rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem" onmouseover="this.style.background=\'var(--bg)\'" onmouseout="this.style.background=\'transparent\'">';
+      html += '<div class="cond-opt" data-action="openExhaustionPicker" style="padding:0.3rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.15rem;font-size:0.68rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem">';
       html += '<span class="cond-badge" style="flex-shrink:0;background:'+CONDITION_COLORS[c.name]+';border-color:'+CONDITION_COLORS[c.name].split(';')[0]+'">'+c.name+'</span>';
       html += '<span style="color:var(--text-muted);font-size:0.62rem;flex:1;min-width:180px;word-wrap:break-word;line-height:1.3">Pick level 1–6…</span></div>';
     } else {
-    html += '<div onclick="addCondition(\''+c.name+'\', \''+c.desc.replace(/'/g,"\\'")+'\');closeConditionPicker()" style="padding:0.3rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.15rem;font-size:0.68rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem" onmouseover="this.style.background=\'var(--bg)\'" onmouseout="this.style.background=\'transparent\'">';
+    html += '<div class="cond-opt" data-action="pickCondition" data-cond-name="'+condAttr(c.name)+'" data-cond-desc="'+condAttr(c.desc)+'" style="padding:0.3rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.15rem;font-size:0.68rem;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0.3rem">';
     html += '<span class="cond-badge" style="flex-shrink:0;background:'+CONDITION_COLORS[c.name]+';border-color:'+CONDITION_COLORS[c.name].split(';')[0]+'">'+c.name+'</span>';
     html += '<span style="color:var(--text-muted);font-size:0.62rem;flex:1;min-width:180px;word-wrap:break-word;line-height:1.3">'+c.desc+'</span></div>';
     }
   }
-  html += '<div style="margin-top:0.5rem;border-top:1px solid var(--border);padding-top:0.4rem"><input id="custom-cond-name" placeholder="Custom condition…" style="width:100%;padding:0.3rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.68rem;margin-bottom:0.25rem"><button onclick="addCondition(document.getElementById(\'custom-cond-name\').value,\'\');closeConditionPicker()" style="width:100%;padding:0.25rem;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.68rem">Add Custom</button></div>';
+  html += '<div style="margin-top:0.5rem;border-top:1px solid var(--border);padding-top:0.4rem"><input id="custom-cond-name" placeholder="Custom condition…" style="width:100%;padding:0.3rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.68rem;margin-bottom:0.25rem"><button data-action="addCustomCondition" style="width:100%;padding:0.25rem;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.68rem">Add Custom</button></div>';
   html += '</div>';
   document.body.insertAdjacentHTML('beforeend', html);
 }
@@ -32,11 +41,11 @@ function closeConditionPicker() {
 function openExhaustionPicker() {
   const el = document.getElementById('cond-picker');
   if (!el) return;
-  el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><a href="#" onclick="event.preventDefault();closeConditionPicker();openConditionPicker()" style="font-size:0.72rem;color:var(--text-muted)">← Back</a><strong style="font-size:0.8rem">Exhaustion Level</strong><span onclick="closeConditionPicker()" style="cursor:pointer;font-size:0.8rem">✕</span></div>';
+  el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem"><a href="#" data-action="backToConditionPicker" style="font-size:0.72rem;color:var(--text-muted)">← Back</a><strong style="font-size:0.8rem">Exhaustion Level</strong><span data-action="closeConditionPicker" style="cursor:pointer;font-size:0.8rem">✕</span></div>';
   for (const e of EXHAUSTION_LEVELS) {
     const label = 'Exhaustion '+e.level;
     const color = CONDITION_COLORS['Exhaustion'] || '#827717;color:#fff';
-    el.innerHTML += '<div onclick="addCondition(\''+label+'\', \'Level '+e.level+': '+e.desc.replace(/'/g,"\\'")+'\');closeConditionPicker()" style="padding:0.3rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.15rem;font-size:0.7rem;display:flex;align-items:center;gap:0.4rem" onmouseover="this.style.background=\'var(--bg)\'" onmouseout="this.style.background=\'transparent\'"><span class="cond-badge" style="flex-shrink:0;background:'+color+';border-color:'+color.split(';')[0]+'">'+label+'</span><span style="color:var(--text-muted);font-size:0.62rem;flex:1">'+e.desc+'</span></div>';
+    el.innerHTML += '<div class="cond-opt" data-action="pickCondition" data-cond-name="'+condAttr(label)+'" data-cond-desc="'+condAttr('Level '+e.level+': '+e.desc)+'" style="padding:0.3rem 0.4rem;cursor:pointer;border-radius:4px;margin-bottom:0.15rem;font-size:0.7rem;display:flex;align-items:center;gap:0.4rem"><span class="cond-badge" style="flex-shrink:0;background:'+color+';border-color:'+color.split(';')[0]+'">'+label+'</span><span style="color:var(--text-muted);font-size:0.62rem;flex:1">'+e.desc+'</span></div>';
   }
 }
 
@@ -73,7 +82,7 @@ function renderConditions(conditions) {
   let html = '';
   for (const c of conditions) {
     const style = CONDITION_COLORS[c.name] || 'var(--accent);color:#fff;border-color:var(--accent)';
-    html += '<span class="cond-badge" style="background:'+style.split(';')[0]+';'+style.split(';')[1]+'" data-name="'+c.name+'" onclick="toggleConditionDetail(event,\''+c.name+'\',\''+(c.description||'').replace(/'/g,"\\'")+'\')">'+c.name+'<span class="dismiss" onclick="event.stopPropagation();dismissCondition(\''+c.name+'\')">✕</span></span>';
+    html += '<span class="cond-badge" style="background:'+style.split(';')[0]+';'+style.split(';')[1]+'" data-name="'+condAttr(c.name)+'" data-cond-desc="'+condAttr(c.description||'')+'" data-action="toggleConditionDetail">'+c.name+'<span class="dismiss" data-action="dismissConditionBadge" data-cond-name="'+condAttr(c.name)+'">✕</span></span>';
   }
   container.innerHTML = html;
 }
@@ -85,29 +94,65 @@ function toggleConditions() {
   if (container) container.style.display = _conditionsExpanded ? '' : 'none';
 }
 
-function toggleConditionDetail(event, name, desc) {
-  event.stopPropagation();
+function toggleConditionDetail(event) {
+  if (event && event.stopPropagation) event.stopPropagation();
   // Remove any existing popouts
   document.querySelectorAll('.cond-detail-popout').forEach(el => el.remove());
-  const badge = event.currentTarget;
+  const badge = this;
+  const name = (badge && badge.dataset && badge.dataset.name) || '';
+  const desc = (badge && badge.dataset && badge.dataset.condDesc) || '';
   const popout = document.createElement('div');
   popout.className = 'cond-popout cond-detail-popout';
-  popout.innerHTML = '<strong style="color:'+(CONDITION_COLORS[name]||'var(--text)').split(';')[0]+'">'+name+'</strong><div class="cond-desc">'+desc+'</div><button class="cond-dismiss" onclick="dismissCondition(\''+name+'\');this.parentElement.remove()">Remove</button>';
+  popout.innerHTML = '<strong style="color:'+(CONDITION_COLORS[name]||'var(--text)').split(';')[0]+'">'+name+'</strong><div class="cond-desc">'+desc+'</div><button class="cond-dismiss" data-action="dismissConditionPopout" data-cond-name="'+condAttr(name)+'">Remove</button>';
   document.body.appendChild(popout);
   const rect = badge.getBoundingClientRect();
   popout.style.left = (rect.left) + 'px';
   popout.style.top = (rect.bottom + 4) + 'px';
-  // Dismiss on click outside the popout
-  document.addEventListener('click', function _dismissOut(e) {
-    if (!popout.isConnected) {
-      document.removeEventListener('click', _dismissOut);
-      return;
-    }
-    if (!popout.contains(e.target)) {
-      popout.remove();
-      document.removeEventListener('click', _dismissOut);
-    }
-  });
+  // Dismiss on click outside the popout. Attach after this click finishes: the
+  // delegated dispatcher runs at document level, so adding a document listener
+  // during the click it would answer is asking for an off-by-one.
+  setTimeout(function () {
+    document.addEventListener('click', function _dismissOut(e) {
+      if (!popout.isConnected) {
+        document.removeEventListener('click', _dismissOut);
+        return;
+      }
+      if (!popout.contains(e.target)) {
+        popout.remove();
+        document.removeEventListener('click', _dismissOut);
+      }
+    });
+  }, 0);
+}
+
+// ── Condition picker click handlers (delegated via data-action) ──
+function pickCondition() {
+  const name = (this && this.dataset && this.dataset.condName) || '';
+  const desc = (this && this.dataset && this.dataset.condDesc) || '';
+  addCondition(name, desc);
+  closeConditionPicker();
+}
+
+function addCustomCondition() {
+  const inp = document.getElementById('custom-cond-name');
+  addCondition(inp ? inp.value : '', '');
+  closeConditionPicker();
+}
+
+function backToConditionPicker(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  closeConditionPicker();
+  openConditionPicker();
+}
+
+function dismissConditionBadge() {
+  dismissCondition((this && this.dataset && this.dataset.condName) || '');
+}
+
+function dismissConditionPopout() {
+  const pop = this && this.closest ? this.closest('.cond-detail-popout') : null;
+  if (pop) pop.remove();
+  dismissCondition((this && this.dataset && this.dataset.condName) || '');
 }
 
 // ── Personality Section toggle ──
