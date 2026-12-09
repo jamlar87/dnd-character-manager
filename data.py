@@ -183,6 +183,12 @@ FEAT_USES = {
         "action_type": "Special",
         "action_desc": "Spend 1 luck point to reroll a d20 (your attack, check or save; an attack against you; or an ally's check) — 3 per long rest.",
     },
+    "inspiring_leader": {
+        "max": 1,
+        "recharge": "short",
+        "action_type": "Special",
+        "action_desc": "Spend 10 minutes inspiring up to 6 allies: each gains temporary HP equal to your level + your Charisma modifier. Once per short or long rest.",
+    },
 }
 
 # Index by the space-separated form asi_history stores ("lucky", "fey_touched")

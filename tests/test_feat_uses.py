@@ -82,6 +82,20 @@ def test_lucky_is_registered_in_the_feat_uses_table():
     assert data.FEAT_USES_BY_NAME["lucky"] is data.FEAT_USES["lucky"]
 
 
+def test_inspiring_leader_row_is_one_short_rest_use():
+    import data
+    from services.leveling import build_feat_use_features
+
+    assert data.FEAT_USES["inspiring_leader"]["recharge"] == "short"
+
+    rows = build_feat_use_features([{"level": 8, "type": "feat", "feat": "inspiring_leader"}])
+
+    assert [r["name"] for r in rows] == ["Inspiring Leader"]
+    assert rows[0]["uses"] == 1 == rows[0]["uses_max"]
+    assert rows[0]["recharge"] == "short"
+    assert "charisma" in rows[0]["action_desc"].lower()
+
+
 # ── end to end: sheet render + spend ─────────────────────────────────────────
 
 def _insert_character(db_path, user_id, asi_history):
@@ -191,3 +205,46 @@ def test_long_rest_resets_luck_points(seeded_db, client, auth_headers):
 
     rows = [r for r in _stored_feature_data(seeded_db["db_path"], char_id) if r.get("name") == "Lucky"]
     assert rows[0]["uses"] == 3 == rows[0]["uses_max"]
+
+
+def test_actions_tab_renders_inspiring_leader_with_one_dot(seeded_db, client, auth_headers):
+    char_id = _insert_character(
+        seeded_db["db_path"], 1,
+        [{"level": 8, "type": "feat", "feat": "inspiring_leader"}],
+    )
+
+    resp = client.get(f"/character/{char_id}", headers=auth_headers)
+    assert resp.status_code == 200, resp.text
+
+    html = resp.text
+    assert 'data-feat-name="Inspiring Leader"' in html
+    assert "1/1" in html
+    assert "temporary HP" in html
+
+
+def test_short_rest_recharge_resets_only_short_rest_feats(seeded_db, client, auth_headers):
+    char_id = _insert_character(
+        seeded_db["db_path"], 1,
+        [
+            {"level": 8, "type": "feat", "feat": "inspiring_leader"},
+            {"level": 10, "type": "feat", "feat": "lucky"},
+        ],
+    )
+    assert client.get(f"/character/{char_id}", headers=auth_headers).status_code == 200
+
+    for name in ("Inspiring Leader", "Lucky"):
+        resp = client.post(
+            f"/api/character/{char_id}/use-feature", json={"name": name}, headers=auth_headers
+        )
+        assert resp.status_code == 200, resp.text
+
+    resp = client.post(
+        f"/api/character/{char_id}/reset-features",
+        json={"recharge": "short"},
+        headers=auth_headers,
+    )
+    assert resp.status_code == 200, resp.text
+
+    stored = {r["name"]: r for r in _stored_feature_data(seeded_db["db_path"], char_id)}
+    assert stored["Inspiring Leader"]["uses"] == 1, "short rest restores Inspiring Leader"
+    assert stored["Lucky"]["uses"] == 2, "short rest must not restore long-rest luck points"
