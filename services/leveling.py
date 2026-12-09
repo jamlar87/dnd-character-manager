@@ -640,12 +640,13 @@ def build_feat_use_features(asi_history: list, existing_names: list = None) -> l
         key_name = name.strip().lower()
         if key_name in seen:
             continue
-        max_uses = int(spec.get("max", 1) or 1)
+        max_uses = int(spec.get("max") or 0) if "max" in spec else 1
+        per_creature = bool(spec.get("per_creature"))
         try:
             level = int(entry.get("level", 0) or 0)
         except (TypeError, ValueError):
             level = 0
-        rows.append({
+        row = {
             "name": name,
             "level": level,
             "description": desc,
@@ -655,10 +656,69 @@ def build_feat_use_features(asi_history: list, existing_names: list = None) -> l
             "uses": max_uses,
             "uses_max": max_uses,
             "recharge": spec.get("recharge", "long"),
-            "limited_use": True,
-        })
+            "limited_use": max_uses > 0,
+        }
+        if per_creature:
+            # Healer tracks *which* creatures already benefited, not a charge
+            # count — the list is what the row renders and what a rest clears.
+            row["per_creature"] = True
+            row["tended"] = []
+        rows.append(row)
         seen.add(key_name)
     return rows
+
+
+def build_feat_action_features(asi_history: list, existing_names: list = None) -> list[dict]:
+    """feature_data rows for at-will feats — options with nothing to spend.
+
+    Rendered as reminder rows (no dots, no /use-feature call) in the card that
+    matches their action_type: Action/Special land on the Actions tab, Bonus
+    Action rows in Bonus Actions, Reaction rows in the Reactions card. These are
+    built at render time and never persisted — there is no state to keep.
+    """
+    from data import FEAT_ACTIONS_BY_NAME, FEAT_USES_BY_NAME, FEATS
+
+    rows: list[dict] = []
+    seen = {(n or "").strip().lower() for n in (existing_names or []) if isinstance(n, str)}
+    for entry in asi_history or []:
+        if not isinstance(entry, dict) or entry.get("type") != "feat":
+            continue
+        raw = (entry.get("feat") or "").strip().lower().replace("_", " ")
+        if not raw:
+            continue
+        spec = FEAT_ACTIONS_BY_NAME.get(raw)
+        key = raw
+        if not spec:
+            for cand_key, cand in FEAT_ACTIONS_BY_NAME.items():
+                if raw.startswith(cand_key):
+                    spec, key = cand, cand_key
+                    break
+        if not spec:
+            continue
+        if FEAT_USES_BY_NAME.get(key) or FEAT_USES_BY_NAME.get(raw):
+            continue  # tracked feat — the uses row already covers it
+        name = (FEATS.get(key.replace(" ", "_")) or {}).get("name") or key.title()
+        if name.strip().lower() in seen:
+            continue
+        try:
+            level = int(entry.get("level", 0) or 0)
+        except (TypeError, ValueError):
+            level = 0
+        rows.append({
+            "name": name,
+            "level": level,
+            "description": (FEATS.get(key.replace(" ", "_")) or {}).get("desc", ""),
+            "source": "Feat",
+            "action_type": spec.get("action_type", "Special"),
+            "action_desc": spec.get("action_desc", ""),
+            "uses": 0,
+            "uses_max": 0,
+            "at_will": True,
+            "limited_use": False,
+        })
+        seen.add(name.strip().lower())
+    return rows
+
 
 
 def get_uses_for_level(feat_key: str, class_name: str, level: int) -> int:

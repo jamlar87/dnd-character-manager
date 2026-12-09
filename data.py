@@ -208,11 +208,93 @@ FEAT_USES = {
         "action_type": "Action",
         "action_desc": "Cast Misty Step or your chosen 1st-level spell without a slot — 1 per long rest.",
     },
+    "healer": {
+        # No per-rest charge counter: the limit is per *creature* ("that creature
+        # can't benefit again until a short or long rest"), so the row keeps a
+        # list of creatures already tended instead of dots. `max` 0 keeps the
+        # dot renderer off it.
+        "max": 0,
+        "recharge": "short",
+        "per_creature": True,
+        "action_type": "Action",
+        "action_desc": "Spend a healer's kit charge to tend a creature: it regains 1d6+4+its hit dice HP. That creature can't benefit again until a short or long rest.",
+    },
 }
 
 # Index by the space-separated form asi_history stores ("lucky", "fey_touched")
 FEAT_USES_BY_NAME = {k.replace("_", " "): v for k, v in FEAT_USES.items()}
 FEAT_USES_BY_NAME.update(FEAT_USES)
+
+# ── At-Will Feats ─────────────────────────────────────────────────────
+# Feats that grant a repeatable action (or reaction) with no resource to spend.
+# Nothing to track, so these render as reminder rows — no dots, no data-action —
+# in whichever card their action_type belongs to. Descriptions stay one line:
+# the row is a prompt to remember the option, not a rules excerpt.
+FEAT_ACTIONS = {
+    "charger": {
+        "action_type": "Action",
+        "action_desc": "Dash, then make one melee weapon attack or shove as a bonus action (+5 damage if you moved 10+ ft first).",
+    },
+    "crossbow_expert": {
+        "action_type": "Bonus Action",
+        "action_desc": "Ignore the loading property; attack with a hand crossbow as a bonus action after attacking with a one-handed weapon.",
+    },
+    "defensive_duelist": {
+        "action_type": "Reaction",
+        "action_desc": "When you take the Attack action with a finesse weapon, use your reaction to add your proficiency bonus to AC until your next turn.",
+    },
+    "dual_wielder": {
+        "action_type": "Bonus Action",
+        "action_desc": "Two-weapon fight with non-light weapons and draw/stow two weapons at once; +1 AC while wielding two weapons.",
+    },
+    "grappler": {
+        "action_type": "Action",
+        "action_desc": "Advantage on attacks against a creature you have grappled; use an action to pin it (second grapple check).",
+    },
+    "great_weapon_master": {
+        "action_type": "Bonus Action",
+        "action_desc": "On a crit or a kill with a melee weapon, make one melee weapon attack as a bonus action (-5 attack / +10 damage is always available).",
+    },
+    "gunner": {
+        "action_type": "Special",
+        "action_desc": "Proficient with firearms; ignore the loading property; no disadvantage on ranged attacks while within 5 ft of a hostile.",
+    },
+    "mage_slayer": {
+        "action_type": "Reaction",
+        "action_desc": "When a creature within 5 ft casts a spell, use your reaction to make one melee weapon attack against it.",
+    },
+    "mounted_combatant": {
+        "action_type": "Special",
+        "action_desc": "Advantage on melee attacks against unmounted creatures smaller than your mount; force attacks aimed at your mount to target you.",
+    },
+    "polearm_master": {
+        "action_type": "Bonus Action",
+        "action_desc": "Attack with the butt end as a bonus action (1d4 bludgeoning); opportunity attacks when a creature enters your reach.",
+    },
+    "savage_attacker": {
+        "action_type": "Special",
+        "action_desc": "Once per turn when you roll melee damage, reroll the damage dice and use either total.",
+    },
+    "sentinel": {
+        "action_type": "Reaction",
+        "action_desc": "Your opportunity attacks stop movement; you can attack a creature that Disengages; when a creature within 5 ft attacks an ally, use your reaction to attack it.",
+    },
+    "shield_master": {
+        "action_type": "Bonus Action",
+        "action_desc": "Shove a creature within 5 ft with your shield as a bonus action (Strength save, DC 8 + prof + Str).",
+    },
+    "tavern_brawler": {
+        "action_type": "Bonus Action",
+        "action_desc": "Unarmed strikes and improvised weapons deal 1d4; when you hit with one, grapple as a bonus action (once per turn).",
+    },
+    "war_caster": {
+        "action_type": "Reaction",
+        "action_desc": "Cast a spell instead of a melee attack for your opportunity attack; advantage on concentration saves; cast with weapons in hand.",
+    },
+}
+FEAT_ACTIONS_BY_NAME = {k.replace("_", " "): v for k, v in FEAT_ACTIONS.items()}
+FEAT_ACTIONS_BY_NAME.update(FEAT_ACTIONS)
+
 
 # ── Feature Descriptions (PHB class features) ─────────────────────────
 

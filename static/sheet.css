@@ -70,6 +70,21 @@
 .feat-uses-dots .use-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 1px; border: 1px solid var(--border); background: transparent; transition: background 0.12s, border-color 0.12s; touch-action: manipulation; }
 .feat-uses-dots .use-dot.active { background: var(--accent); border-color: var(--accent); }
 
+/* Healer: names that already benefited this rest. Muted, tap to clear. */
+.tended-chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 0.7rem; line-height: 1.2; padding: 1px 5px;
+  border-radius: 10px; cursor: pointer; user-select: none;
+  background: var(--accent2); color: var(--accent);
+  border: 1px solid var(--border); opacity: 0.75;
+  transition: opacity 0.12s, border-color 0.12s;
+  touch-action: manipulation;
+}
+.tended-chip:hover { opacity: 1; border-color: var(--danger); }
+/* At-will feats: always available, so the row reads as a reminder not a button. */
+.feat-at-will { opacity: 0.9; }
+.feat-at-will .feat-uses-dots { display: none; }
+
 @media (max-width: 480px) {
   .feat-uses-dots .use-dot { width: 14px; height: 14px; border-radius: 3px; }
   .feat-action-btn { min-height: 44px; }

@@ -674,6 +674,66 @@ function asiPickMode(el) {
   if (radio && !radio.checked) radio.checked = true;
 }
 
+// ── Healer feat: per-creature lockout, not a charge pool ──
+// One creature per use and each creature only once per rest, so the row keeps a
+// list of names that already benefited. The server owns the list: re-render from
+// its reply instead of patching local state by hand.
+function renderHealerRow(row, tended) {
+  const box = row.querySelector('.healer-tended');
+  if (!box) return;
+  const input = box.querySelector('.healer-target');
+  box.querySelectorAll('.tended-chip').forEach(c => c.remove());
+  (tended || []).forEach(name => {
+    const chip = document.createElement('span');
+    chip.className = 'tended-chip';
+    chip.dataset.creature = name;
+    chip.dataset.action = 'healerTendClear';
+    chip.dataset.call = JSON.stringify({ a: [{ e: true }, { d: 'creature' }] });
+    chip.title = 'Tended this rest — tap to clear';
+    chip.textContent = name + ' ✕';
+    box.insertBefore(chip, input || null);
+  });
+  if (input) input.value = '';
+}
+
+async function healerTendAdd(el, ev) {
+  // keydown is wired so Enter commits, but the map has no key filter of its own:
+  // without this guard every typed character would fire a fetch.
+  if (ev && ev.type === 'keydown') {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+  }
+  const row = el.closest ? el.closest('.feat-per-creature') : null;
+  if (!row) return;
+  const input = el.classList.contains('healer-target') ? el : row.querySelector('.healer-target');
+  const creature = (input && input.value ? input.value : '').trim();
+  if (!creature) return;
+  try {
+    const data = await sheetApi('/healer-tend', {
+      name: row.dataset.featName, creature: creature, tended: true
+    });
+    if (!data.ok) return;
+    renderHealerRow(row, data.tended);
+    const feat = featureData.find(f => f.name === row.dataset.featName);
+    if (feat) feat.tended = data.tended;
+  } catch (e) { console.error('healerTendAdd error:', e); }
+}
+
+async function healerTendClear(el) {
+  const row = el.closest ? el.closest('.feat-per-creature') : null;
+  const creature = el.dataset ? el.dataset.creature : '';
+  if (!row || !creature) return;
+  try {
+    const data = await sheetApi('/healer-tend', {
+      name: row.dataset.featName, creature: creature, tended: false
+    });
+    if (!data.ok) return;
+    renderHealerRow(row, data.tended);
+    const feat = featureData.find(f => f.name === row.dataset.featName);
+    if (feat) feat.tended = data.tended;
+  } catch (e) { console.error('healerTendClear error:', e); }
+}
+
 // Remove the element itself — used by modal backdrops that only close when the
 // backdrop itself was clicked (data-call carries {"ifTarget":true}).
 function removeSelf(el) {

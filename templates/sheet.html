@@ -801,9 +801,20 @@
       <!-- Actions in Combat -->
       {% set feature_actions = [] %}
       {% set reaction_features = [] %}
+      {% set at_will_actions = [] %}
+      {% set per_creature_feats = [] %}
       {% if character.feature_data %}
         {% for feat in character.feature_data %}
-          {% if feat.get("uses_max", 0) > 0 %}
+          {% if feat.get("per_creature") %}
+            {% set _ = per_creature_feats.append(feat) %}
+          {% elif feat.get("at_will") %}
+            {% if feat.get("action_type") == "Reaction" %}
+              {% set _ = reaction_features.append(feat) %}
+            {% elif feat.get("action_type") != "Bonus Action" %}
+              {# Bonus Action at-will feats render in the Bonus Actions card (ba_features) #}
+              {% set _ = at_will_actions.append(feat) %}
+            {% endif %}
+          {% elif feat.get("uses_max", 0) > 0 %}
             {% set _ = feature_actions.append(feat) %}
           {% elif feat.get("action_type") == "Reaction" %}
             {% set _ = reaction_features.append(feat) %}
@@ -873,6 +884,44 @@
           {% endfor %}
         </div>
         {% endif %}
+        {% if at_will_actions %}
+        <!-- At-will feats: an option you can always take, nothing to spend -->
+        <div style="margin-top:0.5rem">
+          {% for fa in at_will_actions %}
+          <div class="feat-at-will" data-feat-name="{{ fa.name }}"
+               style="display:flex;align-items:center;gap:0.4rem;padding:0.35rem 0.6rem;margin-bottom:0.25rem;background:var(--bg);border:1px dashed var(--border);border-radius:6px">
+            <span class="badge badge-muted" style="font-size:0.72rem;background:{% if fa.get('action_type') == 'Bonus Action' %}var(--warn){% elif fa.get('action_type') == 'Reaction' %}var(--danger){% else %}var(--accent2){% endif %};color:{% if fa.get('action_type') in ('Bonus Action', 'Reaction') %}#fff{% else %}var(--accent){% endif %};padding:0.1rem 0.35rem;white-space:nowrap">{{ fa.get('action_type', 'Special') }}</span>
+            <span style="font-size:0.85rem;font-weight:600;white-space:nowrap">{{ fa.name }}</span>
+            <span style="font-size:0.72rem;color:var(--text-muted);flex:1;min-width:0;line-height:1.3;overflow-wrap:break-word;word-break:break-word">{{ fa.get('action_desc', '') }}</span>
+            <span style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap">at will</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if per_creature_feats %}
+        <!-- Per-creature feats (Healer): the lockout is per creature, not a charge pool -->
+        <div style="margin-top:0.5rem">
+          {% for fa in per_creature_feats %}
+          <div class="feat-per-creature" data-feat-name="{{ fa.name }}"
+               style="padding:0.4rem 0.6rem;margin-bottom:0.25rem;background:var(--bg);border:1px solid var(--border);border-radius:6px">
+            <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.25rem">
+              <span class="badge badge-muted" style="font-size:0.72rem;background:var(--accent2);color:var(--accent);padding:0.1rem 0.35rem;white-space:nowrap">{{ fa.get('action_type', 'Action') }}</span>
+              <span style="font-size:0.85rem;font-weight:600">{{ fa.name }}</span>
+              <span style="font-size:0.72rem;color:var(--text-muted);flex:1;min-width:0;line-height:1.3;overflow-wrap:break-word;word-break:break-word">{{ fa.get('action_desc', '') }}</span>
+            </div>
+            <div class="healer-tended" style="display:flex;align-items:center;gap:0.3rem;flex-wrap:wrap">
+              {% for c in fa.get('tended', []) %}
+              <span class="tended-chip" data-creature="{{ c }}" data-action="healerTendClear" data-call='{{ {"a": [{"e": True}, {"d": "creature"}]}|tojson }}' title="Tended this rest — tap to clear">{{ c }} ✕</span>
+              {% endfor %}
+              <input class="healer-target" type="text" maxlength="40" placeholder="creature tended…" aria-label="Creature tended with {{ fa.name }}"
+                     data-action-map='{{ {"keydown": "healerTendAdd"}|tojson }}' data-call='{{ {"a": [{"e": True}, {"v": True}]}|tojson }}'
+                     style="flex:1;min-width:8em;padding:0.15rem 0.4rem;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.75rem">
+            </div>
+            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:0.2rem">Each creature benefits only once per short or long rest — type a name and press Enter.</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
 
       </div>
 
@@ -932,11 +981,12 @@
           {% set uses_max = fa.get("uses_max",0) %}
           {% set pool = fa.get('pool_kind') %}
           {% set depleted = uses_max > 0 and uses == 0 and not pool %}
-          <div class="feat-action-btn{% if depleted %} depleted{% endif %}"
+          {% set at_will = fa.get("at_will") %}
+          <div class="feat-action-btn{% if depleted %} depleted{% endif %}{% if at_will %} feat-at-will{% endif %}"
                data-feat-name="{{ fa.name }}"
                {% if pool %}data-pool-kind="{{ pool }}"{% endif %}
-               {% if not pool and not depleted %}data-action="useFeature" data-call='{&quot;a&quot;:[{&quot;s&quot;:&quot;{{ fa.name }}&quot;},{&quot;e&quot;:true}]}'{% endif %}
-               style="display:flex;align-items:center;justify-content:space-between;padding:0.3rem 0.5rem;margin-bottom:0.2rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;cursor:{% if pool or not depleted %}pointer{% else %}default{% endif %};transition:all 0.15s;{% if depleted %}opacity:0.45{% endif %}">
+               {% if not pool and not depleted and not at_will %}data-action="useFeature" data-call='{&quot;a&quot;:[{&quot;s&quot;:&quot;{{ fa.name }}&quot;},{&quot;e&quot;:true}]}'{% endif %}
+               style="display:flex;align-items:center;justify-content:space-between;padding:0.3rem 0.5rem;margin-bottom:0.2rem;background:var(--bg);border:{% if at_will %}1px dashed{% else %}1px solid{% endif %} var(--border);border-radius:6px;cursor:{% if not at_will and (pool or not depleted) %}pointer{% else %}default{% endif %};transition:all 0.15s;{% if depleted %}opacity:0.45{% endif %}">
             <span style="display:flex;align-items:center;gap:0.4rem;flex:1;min-width:0">
               <span class="badge badge-muted" style="font-size:0.72rem;background:var(--warn);color:#fff;padding:0.1rem 0.3rem;white-space:nowrap">BA</span>
               {% if fa.get("sub_options") %}
@@ -955,7 +1005,9 @@
               {% endif %}
               {% endif %}
             </span>
-            {% if uses_max > 0 and pool in ('hp', 'points', 'dice') %}
+            {% if at_will %}
+            <span style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap;margin-left:0.5rem">at will</span>
+            {% elif uses_max > 0 and pool in ('hp', 'points', 'dice') %}
             <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap">{{ uses }}/{{ uses_max }} {{ {'hp':'HP','points':'pts','dice':'dice'}[pool] }}</span>
             {% elif uses_max > 0 and uses_max <= 15 %}
             <span class="feat-uses-dots" style="font-size:0.75rem;font-family:monospace;margin-left:0.5rem;white-space:nowrap">

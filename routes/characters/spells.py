@@ -865,8 +865,22 @@ async def use_feature(char_id: int, request: Request):
         raise HTTPException(status_code=404, detail="Character not found")
     features = json.loads(row["feature_data"] or "[]")
     new_uses = 0
+    tended = None
     for feat in features:
         if feat.get("name") == feat_name:
+            if feat.get("per_creature"):
+                # Healer: the limit is per creature, so record which creature
+                # was tended instead of burning a shared charge count.
+                creature = (data.get("creature") or "").strip()
+                if not creature:
+                    db.close()
+                    raise HTTPException(status_code=400, detail="creature required")
+                marks = [c for c in (feat.get("tended") or []) if isinstance(c, str)]
+                if creature.lower() not in {c.lower() for c in marks}:
+                    marks.append(creature)
+                feat["tended"] = marks
+                tended = marks
+                break
             current = feat.get("uses", 0)
             if current > 0:
                 feat["uses"] = current - 1
@@ -878,7 +892,52 @@ async def use_feature(char_id: int, request: Request):
     )
     db.commit()
     db.close()
-    return JSONResponse({"ok": True, "uses": new_uses})
+    payload = {"ok": True, "uses": new_uses}
+    if tended is not None:
+        payload["tended"] = tended
+    return JSONResponse(payload)
+
+@router.post("/api/character/{char_id}/healer-tend", response_class=JSONResponse)
+async def healer_tend(char_id: int, request: Request):
+    """Mark (or clear) one creature as already tended by the Healer feat.
+
+    Every creature can only benefit once per short/long rest, so the sheet keeps
+    a list of names rather than a charge counter. `tended: false` unmarks it —
+    the DM outranks the paperwork.
+    """
+    user = require_user(request)
+    data = await request.json()
+    feat_name = data.get("name") or "Healer"
+    creature = (data.get("creature") or "").strip()
+    want = bool(data.get("tended", True))
+    if not creature:
+        raise HTTPException(status_code=400, detail="creature required")
+    db = get_db()
+    row = db.execute(
+        "SELECT feature_data, user_id FROM characters WHERE id = ?", (char_id,)
+    ).fetchone()
+    if not row or row["user_id"] != user["id"]:
+        db.close()
+        raise HTTPException(status_code=404, detail="Character not found")
+    features = json.loads(row["feature_data"] or "[]")
+    marks = None
+    for feat in features:
+        if feat.get("name") == feat_name and feat.get("per_creature"):
+            current = [c for c in (feat.get("tended") or []) if isinstance(c, str)]
+            rest = [c for c in current if c.lower() != creature.lower()]
+            marks = (rest + [creature]) if want else rest
+            feat["tended"] = marks
+            break
+    if marks is None:
+        db.close()
+        raise HTTPException(status_code=404, detail="Feat not found")
+    db.execute(
+        "UPDATE characters SET feature_data = ? WHERE id = ?",
+        (json.dumps(features), char_id),
+    )
+    db.commit()
+    db.close()
+    return JSONResponse({"ok": True, "tended": marks})
 
 @router.post("/api/character/{char_id}/reset-features", response_class=JSONResponse)
 async def reset_features(char_id: int, request: Request):
@@ -895,6 +954,12 @@ async def reset_features(char_id: int, request: Request):
         raise HTTPException(status_code=404, detail="Character not found")
     features = json.loads(row["feature_data"] or "[]")
     for feat in features:
+        if feat.get("per_creature"):
+            # Healer: a rest clears the per-creature lockout, not a charge count.
+            if recharge_filter and feat.get("recharge") not in (recharge_filter, "short"):
+                continue
+            feat["tended"] = []
+            continue
         if "uses_max" not in feat or "recharge" not in feat:
             continue
         if recharge_filter and feat["recharge"] != recharge_filter:

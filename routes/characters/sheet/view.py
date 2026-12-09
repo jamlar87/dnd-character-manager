@@ -51,6 +51,7 @@ from services.leveling import (
     SUBCLASS_FEATURES,
     _build_racial_limited_features,
     build_feat_use_features,
+    build_feat_action_features,
     enrich_features,
     enrich_spells,
     get_cantrips_known_max,
@@ -384,6 +385,15 @@ def character_sheet(char_id: int, request: Request):
                 db.execute("UPDATE characters SET feature_data = ? WHERE id = ?",
                            (json.dumps(_stored), char_id))
                 db.commit()
+    # At-will feats grant a repeatable option with nothing to spend (GWM's bonus
+    # attack, War Caster's opportunity-attack spell). Render-only reminder rows:
+    # never persisted, because there is no state to survive a reload.
+    _at_will_rows = build_feat_action_features(
+        char.get("asi_history") or [],
+        [f.get("name", "") for f in char["feature_data"] if isinstance(f, dict)],
+    )
+    if _at_will_rows:
+        char["feature_data"].extend(_at_will_rows)
     # Enrich with pool_kind from LIMITED_USE (so existing characters get Lay on Hands HP pool)
     for _feat in char["feature_data"]:
         if isinstance(_feat, dict) and not _feat.get("pool_kind"):
