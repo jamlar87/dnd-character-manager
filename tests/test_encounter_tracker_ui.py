@@ -40,11 +40,19 @@ def test_every_tracker_row_carries_a_stable_anchor():
 
 def test_the_locate_button_exists_and_targets_the_row_not_the_modal():
     assert "p-locate" in JS, "no locate control on the tracker rows"
-    locate = re.search(r'class="btn btn-outline btn-sm p-locate"[^>]*onclick="([^"]+)"', JS)
+    # Delegated, not inline: CSP blocks onclick="", so the button carries a
+    # data-action token and ui/events.js dispatches it to the global
+    # focusTrackerRow() with the enclosing .participant-row resolved for us.
+    locate = re.search(
+        r'class="btn btn-outline btn-sm p-locate"[^>]*data-action="focusTrackerRow"'
+        r"[^>]*data-call='([^']+)'",
+        JS,
+    )
     assert locate, "the locate control is not wired to anything"
-    assert "focusTrackerRow(" in locate.group(1), "locate must focus the tracker row"
-    assert "stopPropagation" in locate.group(1), (
+    assert '"stop":true' in locate.group(1), (
         "without stopPropagation the click also toggles the row's stat panel")
+    assert '"closest":".participant-row"' in locate.group(1), (
+        "locate must focus the row the button sits in, not whatever the modal has selected")
 
 
 def test_focus_marks_one_row_at_a_time():

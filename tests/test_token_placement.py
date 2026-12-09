@@ -41,7 +41,11 @@ def test_the_map_lists_its_tokens_and_each_row_jumps_to_that_token():
     assert 'id="vttTokenList"' in page, "the panel has nowhere to show the roster"
     assert "function renderTokenList(" in JS, "there is no roster renderer"
     body = JS.split("function renderTokenList(")[1].split("\n  }")[0]
-    assert "VTT.centreOn(" in body, "a roster row must jump to its token"
+    # CSP: the row is a data-action button whose call spec names centreOn and
+    # passes the row's own token id.
+    assert '"s":"centreOn"' in body, "a roster row must jump to its token"
+    assert 'data-action="vttAct"' in body, "the row must be wired through the delegated dispatcher"
+    assert '"d":"token"' in body, "centreOn must receive the row's token id"
     assert "esc(" in body, "labels come from creature names and must be escaped, never interpolated raw"
     # the roster is rebuilt only when the set changes: renderSelected runs on every drag
     assert "_tokenListSig" in body, "the roster must not rebuild the DOM on every selection"

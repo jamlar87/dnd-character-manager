@@ -91,7 +91,11 @@ def test_the_book_group_handler_does_not_embed_escaped_text():
     offenders = [ln.strip()[:90] for ln in js.splitlines()
                  if 'onclick="' in ln and "dmEsc(" in ln and "'${" in ln]
     assert not offenders, f"escaped text interpolated into an inline handler: {offenders}"
-    assert 'onclick="toggleMapBook(${bi})"' in js, "the group heading must pass an index"
+    # CSP: no inline handler survives, so the heading carries the index in a
+    # data attribute and ui/events.js hands it to toggleMapBook().
+    assert 'data-action="toggleMapBook"' in js, "the group heading must be wired to toggleMapBook"
+    assert 'data-call=\'{"a":[{"d":"bi","int":true}]}\'' in js, "the heading must pass an index"
+    assert 'onclick="toggleMapBook' not in js, "inline handler came back"
     assert "const book = _bookOrder[index];" in js, "the index must resolve to the book name"
     assert "_bookOrder = ordered.map(([book]) => book);" in js
 
@@ -99,7 +103,10 @@ def test_the_book_group_handler_does_not_embed_escaped_text():
 def test_deleting_a_map_does_not_quote_its_name_into_the_handler():
     """Same defect one step away: a map named "The King's Road" would break its own delete button."""
     js = read_js("dm_tools.js")
-    assert 'onclick="deleteMap(${m.id})"' in js
+    # CSP: wired through data-action, id carried in a data attribute.
+    assert 'data-action="deleteMap"' in js
+    assert 'data-call=\'{"a":[{"d":"map-id","int":true}]}\'' in js, "the id must ride in a data attribute"
+    assert 'onclick="deleteMap(' not in js, "inline handler came back"
     assert "async function deleteMap(id) {" in js
     assert "(_mapsCache || []).find(x => x.id === id)" in js
 
