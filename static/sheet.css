@@ -64,6 +64,12 @@
   .senses-section { gap: 0.4rem; padding: 0.4rem 0.6rem; }
   .sense-row { font-size: 0.75rem; }
 }
+/* Actions-tab feat counter dots — state lives in the `active` class so JS only
+   has to toggle one class (inline background styles beat class rules and used
+   to leave spent dots looking full). */
+.feat-uses-dots .use-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 1px; border: 1px solid var(--border); background: transparent; transition: background 0.12s, border-color 0.12s; touch-action: manipulation; }
+.feat-uses-dots .use-dot.active { background: var(--accent); border-color: var(--accent); }
+
 @media (max-width: 480px) {
   .feat-uses-dots .use-dot { width: 14px; height: 14px; border-radius: 3px; }
   .feat-action-btn { min-height: 44px; }

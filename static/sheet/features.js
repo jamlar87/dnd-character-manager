@@ -559,9 +559,16 @@ function resetAllFeatureUses() {
 }
 
 // ── Sync Actions tab button when Features tab toggles uses ──
+// Iterates every row with that feat name: an unlimited feature can appear in
+// both the Actions and Bonus Actions lists, so querySelector (first hit only)
+// left the other row stale.
 function syncActionButton(name, uses, usesMax) {
-  const btn = document.querySelector(`.feat-action-btn[data-feat-name="${name}"]`);
-  if (!btn) return;
+  document.querySelectorAll('.feat-action-btn').forEach(btn => {
+    if (btn.dataset.featName === name) syncOneActionButton(btn, name, uses, usesMax);
+  });
+}
+
+function syncOneActionButton(btn, name, uses, usesMax) {
   const poolKind = btn.dataset.poolKind;
   if (poolKind) {
     // Pool feature: update value display and input max
@@ -591,17 +598,24 @@ function syncActionButton(name, uses, usesMax) {
   // Update count text
   const countSpan = btn.querySelector('.feat-uses-dots span:last-child');
   if (countSpan) countSpan.textContent = `${uses}/${usesMax}`;
-  // Toggle depleted state
+  // Toggle depleted state. Clicks always go through the data-action delegation
+  // (a second onclick handler made one tap spend two uses).
   if (uses === 0 && usesMax > 0) {
     btn.classList.add('depleted');
     btn.style.opacity = '0.45';
     btn.style.cursor = 'default';
     btn.onclick = null;
+    btn.removeAttribute('data-action');
+    btn.removeAttribute('data-call');
   } else {
     btn.classList.remove('depleted');
     btn.style.opacity = '';
     btn.style.cursor = 'pointer';
-    btn.onclick = function() { useFeature(name, btn); };
+    btn.onclick = null;
+    if (!btn.getAttribute('data-action')) {
+      btn.setAttribute('data-action', 'useFeature');
+      btn.setAttribute('data-call', JSON.stringify({ a: [{ s: name }, { e: true }] }));
+    }
   }
 }
 

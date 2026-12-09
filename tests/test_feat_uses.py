@@ -248,3 +248,67 @@ def test_short_rest_recharge_resets_only_short_rest_feats(seeded_db, client, aut
     stored = {r["name"]: r for r in _stored_feature_data(seeded_db["db_path"], char_id)}
     assert stored["Inspiring Leader"]["uses"] == 1, "short rest restores Inspiring Leader"
     assert stored["Lucky"]["uses"] == 2, "short rest must not restore long-rest luck points"
+
+
+# ── audit: every rest-recharged PHB feat is wired ────────────────────────────
+
+@pytest.mark.parametrize("key,name,max_uses,recharge", [
+    ("lucky", "Lucky", 3, "long"),
+    ("inspiring_leader", "Inspiring Leader", 1, "short"),
+    ("martial_adept", "Martial Adept", 1, "short"),
+    ("magic_initiate", "Magic Initiate", 1, "long"),
+    ("fey_touched", "Fey Touched", 1, "long"),
+])
+def test_rest_recharged_feats_build_a_spendable_row(key, name, max_uses, recharge):
+    import data
+    from services.leveling import build_feat_use_features
+
+    spec = data.FEAT_USES[key]
+    assert spec["max"] == max_uses
+    assert spec["recharge"] == recharge
+    assert spec["action_desc"]
+
+    rows = build_feat_use_features([{"level": 4, "type": "feat", "feat": key}])
+    assert [r["name"] for r in rows] == [name]
+    assert rows[0]["uses"] == rows[0]["uses_max"] == max_uses
+    assert rows[0]["recharge"] == recharge
+
+
+def test_martial_adept_die_is_short_rest(seeded_db, client, auth_headers):
+    char_id = _insert_character(
+        seeded_db["db_path"], 1,
+        [{"level": 4, "type": "feat", "feat": "martial_adept"}],
+    )
+
+    html = client.get(f"/character/{char_id}", headers=auth_headers).text
+    assert 'data-feat-name="Martial Adept"' in html
+    assert "superiority" in html
+    assert "1/1" in html
+
+
+def test_dot_fill_matches_remaining_uses(seeded_db, client, auth_headers):
+    """Regression: the dots must track uses left, not the starting count."""
+    char_id = _insert_character(
+        seeded_db["db_path"], 1,
+        [{"level": 10, "type": "feat", "feat": "lucky"}],
+    )
+    assert client.get(f"/character/{char_id}", headers=auth_headers).status_code == 200
+
+    # Spend 2 of 3 luck points: one dot left.
+    for _ in range(2):
+        resp = client.post(
+            f"/api/character/{char_id}/use-feature", json={"name": "Lucky"}, headers=auth_headers
+        )
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["uses"] in (2, 1)
+
+    html = client.get(f"/character/{char_id}", headers=auth_headers).text
+    start = html.index('data-feat-name="Lucky"')
+    row = html[start:start + 2500]
+
+    assert 'class="use-dot active"' in row
+    assert row.count('class="use-dot active"') == 1, "one filled dot for one luck point left"
+    assert row.count('class="use-dot"') == 2, "the two spent dots stay unfilled"
+    assert "1/3" in row
+    assert "depleted" not in row.split("use-dot")[0]
+

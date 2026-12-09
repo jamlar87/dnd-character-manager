@@ -197,24 +197,11 @@ async function useFeature(name, btn) {
     // Update client-side featureData
     const feat = featureData.find(f => f.name === name);
     if (feat) feat.uses = data.uses;
-    // Update the dots display on this button
-    const dots = btn.querySelectorAll('.use-dot');
-    for (let i = dots.length - 1; i >= 0; i--) {
-      if (dots[i].classList.contains('active')) {
-        dots[i].classList.remove('active');
-        break;
-      }
-    }
-    const countSpan = btn.querySelector('.feat-uses-dots span:last-child');
-    if (countSpan) {
-      countSpan.textContent = `${data.uses}/${dots.length}`;
-    }
-    if (data.uses === 0) {
-      btn.classList.add('depleted');
-      btn.style.opacity = '0.45';
-      btn.style.cursor = 'default';
-      btn.onclick = null;
-    }
+    // Dots, count text and depleted state: one shared path for every row that
+    // shows this feature (Actions + Bonus Actions), driven by the server's uses.
+    const dotCount = btn ? btn.querySelectorAll('.use-dot').length : 0;
+    const usesMax = (feat && feat.uses_max) || dotCount || data.uses;
+    syncActionButton(name, data.uses, usesMax);
     // Sync features tab dots via render
     const idx = featureData.indexOf(feat);
     if (idx >= 0) renderFeatureDots(idx);

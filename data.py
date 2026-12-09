@@ -171,9 +171,10 @@ for _key, _data in FEATS.items():
 
 # ── Limited-Use Feats ─────────────────────────────────────────────────
 # Feats whose resource the sheet tracks with spendable uses on the Actions tab.
-# Only feats with no bespoke setup UI belong here — Magic Initiate, Fey Touched,
-# Elemental Adept and Martial Adept already have their own pickers/buttons, so
-# a generic counter would double up on them.
+# Every PHB feat that hands out a rest-recharged resource belongs here. Feats
+# with a bespoke picker (Magic Initiate, Fey Touched, Martial Adept) still get a
+# row: the picker records *which* spell/die, the row tracks the once-per-rest
+# use — the two don't overlap.
 #   max      uses per recharge
 #   recharge "long" / "short" (drives /api/character/{id}/reset-features)
 FEAT_USES = {
@@ -188,6 +189,24 @@ FEAT_USES = {
         "recharge": "short",
         "action_type": "Special",
         "action_desc": "Spend 10 minutes inspiring up to 6 allies: each gains temporary HP equal to your level + your Charisma modifier. Once per short or long rest.",
+    },
+    "martial_adept": {
+        "max": 1,
+        "recharge": "short",
+        "action_type": "Special",
+        "action_desc": "Spend your d6 superiority die on a maneuver — 1 die per short or long rest.",
+    },
+    "magic_initiate": {
+        "max": 1,
+        "recharge": "long",
+        "action_type": "Action",
+        "action_desc": "Cast your Magic Initiate 1st-level spell at its lowest level without a slot — 1 per long rest.",
+    },
+    "fey_touched": {
+        "max": 1,
+        "recharge": "long",
+        "action_type": "Action",
+        "action_desc": "Cast Misty Step or your chosen 1st-level spell without a slot — 1 per long rest.",
     },
 }
 

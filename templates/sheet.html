@@ -864,7 +864,7 @@
             {% elif uses_max > 0 %}
             <span class="feat-uses-dots" style="font-size:0.75rem;font-family:monospace;margin-left:0.5rem;white-space:nowrap">
               {% for i in range(uses_max) if i < 15 %}
-              <span class="use-dot{% if i < uses %} active{% endif %}" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 1px;border:1px solid var(--border);{% if i < uses %}background:var(--accent){% endif %};touch-action:manipulation"></span>
+              <span class="use-dot{% if i < uses %} active{% endif %}"></span>
               {% endfor %}
               <span style="margin-left:0.25rem;color:var(--text-muted)">{{ uses }}/{{ uses_max }}</span>
             </span>
@@ -957,6 +957,13 @@
             </span>
             {% if uses_max > 0 and pool in ('hp', 'points', 'dice') %}
             <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap">{{ uses }}/{{ uses_max }} {{ {'hp':'HP','points':'pts','dice':'dice'}[pool] }}</span>
+            {% elif uses_max > 0 and uses_max <= 15 %}
+            <span class="feat-uses-dots" style="font-size:0.75rem;font-family:monospace;margin-left:0.5rem;white-space:nowrap">
+              {% for i in range(uses_max) %}
+              <span class="use-dot{% if i < uses %} active{% endif %}"></span>
+              {% endfor %}
+              <span style="margin-left:0.25rem;color:var(--text-muted)">{{ uses }}/{{ uses_max }}</span>
+            </span>
             {% elif uses_max > 0 %}
             <span style="font-size:0.72rem;color:var(--text-muted);white-space:nowrap;font-family:monospace">{{ uses }}/{{ uses_max }}</span>
             {% endif %}
