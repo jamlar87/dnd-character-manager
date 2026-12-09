@@ -50,6 +50,7 @@ from services.leveling import (
     SRD_LEVELS,
     SUBCLASS_FEATURES,
     _build_racial_limited_features,
+    build_feat_use_features,
     enrich_features,
     enrich_spells,
     get_cantrips_known_max,
@@ -359,6 +360,30 @@ def character_sheet(char_id: int, request: Request):
                 if _fc:
                     _new_asi["feat_config"] = _fc
                 char["feature_data"].append(_new_asi)
+    # Feats that carry their own spendable resource (Lucky: 3 luck points per
+    # long rest) need a feature_data row of their own — the ASI row only records
+    # the feat's name, so without a row the Actions tab has nothing to render and
+    # /use-feature has nothing to decrement. Seed and persist on sight so the
+    # spent count survives a reload.
+    _feat_use_rows = build_feat_use_features(
+        char.get("asi_history"),
+        [f.get("name", "") for f in char["feature_data"] if isinstance(f, dict)],
+    )
+    if _feat_use_rows:
+        char["feature_data"].extend(_feat_use_rows)
+        try:
+            _row = db.execute("SELECT feature_data FROM characters WHERE id = ?", (char_id,)).fetchone()
+            _stored = json.loads((_row["feature_data"] if _row else None) or "[]")
+        except (ValueError, TypeError):
+            _stored = []
+        if isinstance(_stored, list):
+            _have = {(f.get("name") or "").strip().lower() for f in _stored if isinstance(f, dict)}
+            _seed = [r for r in _feat_use_rows if r["name"].strip().lower() not in _have]
+            if _seed:
+                _stored.extend(_seed)
+                db.execute("UPDATE characters SET feature_data = ? WHERE id = ?",
+                           (json.dumps(_stored), char_id))
+                db.commit()
     # Enrich with pool_kind from LIMITED_USE (so existing characters get Lay on Hands HP pool)
     for _feat in char["feature_data"]:
         if isinstance(_feat, dict) and not _feat.get("pool_kind"):

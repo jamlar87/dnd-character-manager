@@ -169,6 +169,26 @@ for _key, _data in FEATS.items():
     # Also index by key with underscores
     FEAT_BY_NAME[_key.lower()] = _data
 
+# ── Limited-Use Feats ─────────────────────────────────────────────────
+# Feats whose resource the sheet tracks with spendable uses on the Actions tab.
+# Only feats with no bespoke setup UI belong here — Magic Initiate, Fey Touched,
+# Elemental Adept and Martial Adept already have their own pickers/buttons, so
+# a generic counter would double up on them.
+#   max      uses per recharge
+#   recharge "long" / "short" (drives /api/character/{id}/reset-features)
+FEAT_USES = {
+    "lucky": {
+        "max": 3,
+        "recharge": "long",
+        "action_type": "Special",
+        "action_desc": "Spend 1 luck point to reroll a d20 (your attack, check or save; an attack against you; or an ally's check) — 3 per long rest.",
+    },
+}
+
+# Index by the space-separated form asi_history stores ("lucky", "fey_touched")
+FEAT_USES_BY_NAME = {k.replace("_", " "): v for k, v in FEAT_USES.items()}
+FEAT_USES_BY_NAME.update(FEAT_USES)
+
 # ── Feature Descriptions (PHB class features) ─────────────────────────
 
 # Where each feature's description came from, recorded by the manual merge as it

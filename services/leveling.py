@@ -607,6 +607,60 @@ def get_expertise_options(class_name: str, subclass: str = "", skills: list = No
     return list(skills or [])
 
 
+def build_feat_use_features(asi_history: list, existing_names: list = None) -> list[dict]:
+    """feature_data rows for feats that carry a spendable resource of their own.
+
+    Lucky's 3 luck points live nowhere in feature_data (the ASI row only records
+    the feat's *name*), so with no row here the Actions tab renders nothing and
+    /use-feature has nothing to decrement. Only feats registered in FEAT_USES
+    qualify — feats with bespoke setup UI keep their own tracking.
+    """
+    from data import FEAT_USES_BY_NAME, FEATS
+
+    rows: list[dict] = []
+    seen = {(n or "").strip().lower() for n in (existing_names or []) if isinstance(n, str)}
+    for entry in asi_history or []:
+        if not isinstance(entry, dict) or entry.get("type") != "feat":
+            continue
+        raw = (entry.get("feat") or "").strip().lower().replace("_", " ")
+        if not raw:
+            continue
+        spec = FEAT_USES_BY_NAME.get(raw)
+        if not spec:
+            # "Lucky (variant)" / "Lucky*" — match on the leading name
+            for key, cand in FEAT_USES_BY_NAME.items():
+                if raw.startswith(key):
+                    spec = cand
+                    raw = key
+                    break
+        if not spec:
+            continue
+        name = (FEATS.get(raw.replace(" ", "_")) or {}).get("name") or raw.title()
+        desc = (FEATS.get(raw.replace(" ", "_")) or {}).get("desc", "")
+        key_name = name.strip().lower()
+        if key_name in seen:
+            continue
+        max_uses = int(spec.get("max", 1) or 1)
+        try:
+            level = int(entry.get("level", 0) or 0)
+        except (TypeError, ValueError):
+            level = 0
+        rows.append({
+            "name": name,
+            "level": level,
+            "description": desc,
+            "source": "Feat",
+            "action_type": spec.get("action_type", "Special"),
+            "action_desc": spec.get("action_desc", desc),
+            "uses": max_uses,
+            "uses_max": max_uses,
+            "recharge": spec.get("recharge", "long"),
+            "limited_use": True,
+        })
+        seen.add(key_name)
+    return rows
+
+
 def get_uses_for_level(feat_key: str, class_name: str, level: int) -> int:
     """Return the number of uses for a limited-use feature at this level."""
     lu = LIMITED_USE.get(feat_key, {})
