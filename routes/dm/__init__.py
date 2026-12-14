@@ -1,18 +1,89 @@
 """DM Tools routes — monsters, NPCs, encounters, campaigns, traps, widgets."""
 
+__all__ = [
+    # core.data
+    "ALIGNMENTS", "CLASSES", "FLEXIBLE_ASI_RACES", "ITEM_INDEX", "MANUAL_TRAPS",
+    "RACE_NAMES", "RACES", "SRD_MAGIC_ITEMS", "SRD_SPELLS",
+    "_get_named_item_types", "_get_source_slug_map", "_load_manual_json", "_scan_manual_pdfs",
+    # core.db
+    "_json_list", "get_db",
+    # core.features
+    "enrich_features", "get_caster_type", "get_racial_trait_effects", "get_spell_slots",
+    # core.http
+    "_render", "static_asset_version",
+    # core.security
+    "_is_admin", "_require_owned", "_user_where", "require_user",
+    # data
+    "SUBCLASS_LEVELS",
+    # routes.characters
+    "_assign_encounter_counts", "_build_character", "_call_ai", "_extract_json",
+    "_load_monster_cache", "_monster_cr_sort_key", "_search_manuals", "_xp_for_cr",
+    "parse_source_filter", "source_matches",
+    # routes.characters.ai_routes
+    "_calculate_ac", "_pick_skills",
+    # routes.characters.sheet
+    "allocate_ability_scores", "calc_hp", "get_equipment_for_level", "get_spells_for_level",
+    # services.leveling
+    "PROFICIENCY_BONUS", "get_class_features",
+    # services.reference_assets
+    "ensure_source_slug_map_asset",
+    # services.rules
+    "ability_mod",
+    # services.schema
+    "HAS_PORTRAIT_SQL", "hydrate_json_columns",
+    # services.sources
+    "clean_source_display",
+    # services.text
+    "alpha_key",
+    # services.validation
+    "clamp_fields", "clamp_int",
+    # summon_templates
+    "SUMMON_TEMPLATES",
+    # ._shared
+    "_MANUAL_HP_RE", "NPC_LIST_COLS", "_manual_npc_hp",
+    # .api
+    "ai_summary_pdf", "dm_character_hp", "dm_characters_for_combat",
+    "dm_search_manuals", "dm_search_manuals_summarize", "dm_summon_hp", "dm_user_characters",
+    # .campaigns
+    "_campaign_owned", "_campaign_roster_ids", "award_xp", "campaign_xp",
+    "dm_campaign_add_character", "dm_campaign_add_npc", "dm_campaign_create",
+    "dm_campaign_delete", "dm_campaign_remove_character", "dm_campaign_remove_npc",
+    "dm_campaign_update", "dm_campaign_update_npc_notes", "dm_campaigns_list",
+    # .encounters
+    "_HABITAT_CONFLICTS", "_HABITAT_MARKERS", "_HABITAT_SUBTYPE", "_HABITAT_TYPE",
+    "PARTY_PROFILE_COLS", "PARTY_PROFILE_COLS_C", "_build_party_profile",
+    "_monster_habitat_evidence", "_monster_habitats",
+    "dm_ai_build_encounter", "dm_ai_party_profile", "dm_encounter_add_creature",
+    "dm_encounter_add_npc", "dm_encounter_combat_state", "dm_encounter_copy",
+    "dm_encounter_create", "dm_encounter_delete", "dm_encounter_detail",
+    "dm_encounter_remove_npc", "dm_encounter_roll_initiative", "dm_encounter_share",
+    "dm_encounter_update", "dm_encounter_update_init", "dm_encounters_list",
+    # .monsters
+    "_enrich_monster", "_enrich_spell", "dm_monster_detail", "dm_monster_list",
+    "dm_monster_search", "dm_monsters_by_cr", "dm_spell_detail",
+    # .npcs
+    "_apply_portrait_to_built_character", "_detect_creation_gaps", "_npc_int",
+    "_npc_to_character_data", "dm_ai_build_npc", "dm_npc_build_from_gaps",
+    "dm_npc_build_to_character", "dm_npc_create", "dm_npc_delete", "dm_npc_detail",
+    "dm_npc_portrait_image", "dm_npc_update", "dm_npcs_list",
+    # .page
+    "_DM_LIBRARY_VERSION", "_campaign_characters_live", "_json_for_script",
+    "_manual_group_payload", "_manual_npc_payload", "_monster_card_payload",
+    "_spell_card_payload", "_trap_card_payload", "campaign_detail", "dm_tools",
+    "ensure_dm_library_asset",
+    # .traps
+    "dm_ai_build_trap",
+    # .widgets
+    "WIDGET_MAX", "WIDGET_TYPES", "_clean_widgets", "_save_widgets", "_widgets_of",
+    "dm_campaign_widgets", "dm_encounter_widgets", "dm_save_campaign_widgets",
+    "dm_save_encounter_widgets",
+]
+
 # Imported here as well as in the sub-modules: these are the package-level names
 # ``from routes.dm import ...`` callers relied on before the split, and the
 # attributes tests monkeypatch. FastAPI registration lives in the sub-routers below.
-import json
-import random
-import re
-from pathlib import Path
+from fastapi import APIRouter
 
-from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
-
-import core.data as _core_data  # MANUALS_BASE is read live: tests repoint it
-from core.config import STATIC
 from core.data import (
     ALIGNMENTS,
     CLASSES,

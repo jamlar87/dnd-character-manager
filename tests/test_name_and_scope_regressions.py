@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-PYFLAKES_TARGETS = ["main.py", "routes", "services"]
+PYFLAKES_TARGETS = ["main.py", "routes", "services", "core", "scripts"]
 
 
 # ── helpers ────────────────────────────────────────────────────────────────
@@ -82,15 +82,28 @@ def char_field(seeded_db, char_id, column):
 class TestNoUndefinedNames:
     """pyflakes over the app modules must stay clean of undefined names."""
 
-    def test_no_undefined_names(self):
-        pytest.importorskip("pyflakes")
+    @staticmethod
+    def _pyflakes_report():
         proc = subprocess.run(
             [sys.executable, "-m", "pyflakes", *PYFLAKES_TARGETS],
             cwd=REPO, capture_output=True, text=True,
         )
-        report = proc.stdout + proc.stderr
-        bad = [ln for ln in report.splitlines() if "undefined name" in ln]
+        return proc.stdout + proc.stderr
+
+    def test_no_undefined_names(self):
+        pytest.importorskip("pyflakes")
+        bad = [ln for ln in self._pyflakes_report().splitlines() if "undefined name" in ln]
         assert bad == [], "undefined names are runtime NameError 500s:\n" + "\n".join(bad)
+
+    def test_no_unused_imports(self):
+        """Unused imports rot silently: they keep stale modules importable at
+        startup and hide real dead code. Kept at zero via explicit __all__
+        re-export blocks where a name is consumed downstream (e.g.
+        services/leveling.py re-exports core.data names for routes/*)."""
+        pytest.importorskip("pyflakes")
+        bad = [ln for ln in self._pyflakes_report().splitlines()
+               if "imported but unused" in ln]
+        assert bad == [], "unused imports crept back in:\\n" + "\n".join(bad)
 
 
 # ── /api/character/{id}/toggle-attune ──────────────────────────────────────

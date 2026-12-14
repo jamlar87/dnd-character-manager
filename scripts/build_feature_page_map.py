@@ -162,7 +162,8 @@ def main_() -> int:
     from collections import Counter  # noqa: PLC0415
 
     import data as app_data  # noqa: PLC0415
-    import routes.characters  # noqa: F401,PLC0415  (runs the merges)
+    import routes.characters as _routes_characters  # noqa: PLC0415  (runs the merges)
+    _ = _routes_characters
     import routes.characters.all as allmod  # noqa: PLC0415
     live = app_data.FEATURE_DESCRIPTIONS
     sub_desc = {norm(k): v for k, v in (allmod.SUBCLASS_FEATURE_DESCRIPTIONS or {}).items()}

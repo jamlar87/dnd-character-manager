@@ -164,7 +164,8 @@ def _build_index() -> list[dict]:
     # app only avoided it because the app factory imports every route module
     # before the index is warmed. Import it here, then iterate a snapshot so no
     # later merge can raise mid-loop.
-    import routes.characters  # noqa: F401
+    import routes.characters as _routes_characters  # noqa: F401
+    _ = _routes_characters
     from core.data import _feature_page_map
 
     rows: list[dict] = []
@@ -413,7 +414,8 @@ def iter_entities(kind: str | None = None):
     warm the app first and rebuild if it trips. Inside the app (built from
     lifespan, after the loaders settle) this is a no-op.
     """
-    import core.data  # noqa: F401  (warms the manual-data loaders)
+    import core.data as _core_data  # noqa: F401  (warms the manual-data loaders)
+    _ = _core_data
     rows = None
     for attempt in range(3):
         try:

@@ -41,6 +41,19 @@ from core.data import (
 )
 from services.rules import PROFICIENCY_BONUS, ability_mod
 
+# Legacy re-exports: downstream modules still do
+# `from services.leveling import <name>` for these (routes/dm/__init__.py, routes/dm/npcs.py,
+# routes/characters/{ai_routes,leveling}.py, routes/characters/{creation,sheet/view}.py, ...).
+# Listed in __all__ so pyflakes treats them as intentional rather than dead imports.
+__all__ = [
+    "PROFICIENCY_BONUS",
+    "INVOCATION_PICKS",
+    "MANEUVER_LEVELS",
+    "METAMAGIC_LEVELS",
+    "METAMAGIC_PICKS",
+    "PACT_BOON_LEVELS",
+]
+
 MAGIC_INITIATE_CLASSES = ["Bard", "Cleric", "Druid", "Sorcerer", "Warlock", "Wizard"]
 
 
@@ -920,7 +933,6 @@ def enrich_features(feature_list: list[str], class_name: str = "", level: int = 
             level_part, name = feat_str, feat_str
         key = name.lower()
         # Strip parenthetical suffix like "(1 use)" or "(d6)" for matching
-        import re
         _strip_key = re.sub(r'\s*\([^)]*\)\s*$', '', key).strip()
         # Try subclass-specific description first (disambiguates shared names like "Bonus Proficiencies")
         desc = ""
@@ -1058,7 +1070,6 @@ def enrich_features(feature_list: list[str], class_name: str = "", level: int = 
                         break
         # Check if this feature is a combat action
         # Strip parenthetical suffix for matching (e.g. "Bardic Inspiration (d6)" -> "bardic inspiration")
-        import re
         _clean_key = re.sub(r'\s*\([^)]*\)\s*$', '', key).strip()
         action_info = FEATURE_ACTION_TYPES.get(_clean_key) or FEATURE_ACTION_TYPES.get(key)
         # Fallback: composite Channel Divinity names

@@ -8,12 +8,38 @@ re-exports: SUBCLASS_FEATURE_DESCRIPTIONS and CHANNEL_DIVINITY_DESCRIPTIONS
 Importing this module also triggers load_manual_data().
 """
 
+__all__ = [
+    # Re-exported via routes/characters/__init__.py
+    "_assign_encounter_counts",
+    "_call_ai",
+    "_call_ollama",
+    "_extract_json",
+    "_load_monster_cache",
+    "_monster_cr_sort_key",
+    "_search_manuals",
+    "_xp_for_cr",
+    "get_cantrips_known_max",
+    "get_caster_type",
+    "get_prepared_max",
+    "get_spells_known_max",
+    "parse_class_levels",
+    "parse_source_filter",
+    "primary_class",
+    "router",
+    "source_matches",
+    "total_level",
+    # Re-exported for tests
+    "EXPERTISE_LEVELS",
+    "get_character_spell_slots",
+    "get_spell_slots",
+]
+
 import json
 
 from fastapi import APIRouter
 
 from core.config import DATA_DIR
-from core.data import ALIGNMENTS, BACKGROUNDS, RACE_NAMES, load_manual_data
+from core.data import RACE_NAMES, load_manual_data
 from data import (
     EXPERTISE_LEVELS,
     FEATS,
@@ -23,8 +49,6 @@ from data import (
 # Leveling/spell-slot helper core (extracted to services/leveling.py — re-exported
 # here so existing callers of these names keep working).
 from services.leveling import (
-    # Level-up data constants (moved from all.py 2026-07-31)
-    WARLOCK_EXPANDED_SPELLS_BY_LEVEL,
     # Choice-system constants (shadow data.py versions)
     # Ability modifier
     get_cantrips_known_max,
@@ -38,7 +62,6 @@ from services.leveling import (
     primary_class,
     total_level,
 )
-from summon_templates import SUMMON_TEMPLATES
 
 router = APIRouter()
 
@@ -68,7 +91,6 @@ router = APIRouter()
 # ── Campaign Team Items (extracted to campaign.py) ───────────────
 from routes.characters.campaign import router as _campaign_router
 from routes.characters.helpers import (
-    MANUAL_MONSTERS,
     MANUAL_TRAPS,
     _assign_encounter_counts,
     _load_monster_cache,
@@ -76,7 +98,6 @@ from routes.characters.helpers import (
     _search_manuals,
     _xp_for_cr,
     parse_source_filter,
-    slug_for_source,
     source_matches,
 )
 

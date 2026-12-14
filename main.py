@@ -1,20 +1,15 @@
 """D&D Character Manager — FastAPI webapp with multi-user character tracking."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
-import re
 import secrets
-import sqlite3
-import sys
 import urllib.request
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
-from jinja2 import Environment, FileSystemLoader
 
 # ── Facade re-exports ─────────────────────────────────────────────────────
 # `main` is the app's front door and the test suite reaches a lot of the app
@@ -26,14 +21,7 @@ from core.config import (  # paths + .env load live in core/config.py
     APP_ENV,
     DATA_DIR,
     DB_PATH,
-    HERE,
-    MANUAL_DATA,
-    PAGE_MAP_DIR,
-    SECRET_KEY,
-    SESSION_TTL_DAYS,
-    SRD_CACHE,
     STATIC,
-    TEMPLATES,
 )
 from core.data import (
     CLASSES,
@@ -43,12 +31,23 @@ from core.data import (
     MANUALS_BASE,
     MPMM_ASI_RACES,
     RACES,
-    RICH_RACE_DESCS,
     SRD_SPELLS,
     SUBCLASS_FEATURES,
     _get_source_slug_map,
     _manual_titles,
     _scan_manual_pdfs,
+)
+# ── Choice-system level tables (single source: data.py) ─────────────────────
+# Re-exported so `main.METAMAGIC_LEVELS` etc. keep working for consumers that
+# read them off the module — pinned by tests/test_choice_constant_single_source.py
+# (must be the SAME object data.py defines, never a local copy).
+from data import (
+    INVOCATION_LEVELS,
+    INVOCATION_PICKS,
+    MANEUVER_LEVELS,
+    METAMAGIC_LEVELS,
+    METAMAGIC_PICKS,
+    PACT_BOON_LEVELS,
 )
 from core.db import (
     get_db,
@@ -60,73 +59,9 @@ from core.http import (
 # ── Shared helpers/constants (extracted to core/, which never imports main) ─
 # Re-exported here so `from main import X` keeps working for tests and callers.
 from core.security import (
-    _get_user,
-    _get_user_by_token,
-    _hash,
     _is_admin,
-    _verify,
     get_current_user,
     require_user,
-)
-from data import (
-    ABILITY_NAMES,
-    ALIGNMENTS,
-    ALL_SKILLS,
-    ASI_LEVELS,
-    BACKGROUND_INFO,
-    BACKGROUNDS,
-    DRACONIC_ANCESTRIES,
-    EXPERTISE_LEVELS,
-    FAVORED_ENEMY_OPTIONS,
-    FAVORED_TERRAIN_OPTIONS,
-    FEAT_BY_NAME,
-    FEATS,
-    FEATURE_ACTION_TYPES,
-    FEATURE_DESCRIPTIONS,
-    FULL_CASTERS,
-    HALF_CASTERS,
-    HUNTERS_PREY_OPTIONS,
-    INFUSION_OPTIONS,
-    INVOCATION_LEVELS,
-    INVOCATION_OPTIONS,
-    INVOCATION_PICKS,
-    LIMITED_USE,
-    MANEUVER_LEVELS,
-    MANEUVER_OPTIONS,
-    METAMAGIC_LEVELS,
-    METAMAGIC_OPTIONS,
-    METAMAGIC_PICKS,
-    MULTICLASS_PREREQS,
-    MULTICLASS_PROFICIENCIES,
-    PACT_BOON_LEVELS,
-    PACT_BOON_OPTIONS,
-    PACT_CASTERS,
-    PREPARED_CASTERS,
-    RACE_NAMES,
-    RACIAL_TRAIT_DESCS,
-    RECOMMENDED_FEATS,
-    SCALED_EQUIPMENT,
-    SKILL_ABILITIES,
-    SPELLS_KNOWN_CASTERS,
-    STARTING_EQUIPMENT,
-    SUBCLASS_FEATURE_REPLACEMENTS,
-    SUBCLASS_LEVELS,
-    TOTEM_SPIRIT_OPTIONS,
-)
-from services.combat import (
-    _build_character_attacks,
-    _build_charged_item_attacks,
-    _build_inventory_attacks,
-    _build_racial_traits,
-    _equipped_names,
-    _get_named_item_types,
-    _normalize_equipped,
-    _parse_enhancement,
-    _resolve_armor_item,
-    _subrace_traits,
-    check_armor_proficiency_from_set,
-    get_character_armor_profs,
-    get_racial_trait_effects,
 )
 
 # ── Combat / racial-trait helpers (extracted to services/combat.py) ────────
@@ -134,11 +69,7 @@ from services.combat import (
 # Imported before SRD_LEVELS is built below; data_loader has no module-level
 # main import, so this is safe from circulars.
 from services.data_loader import (
-    _load_json_cache,
     _load_manual_json,
-    _load_spell_dice,
-    _load_srd_class_data,
-    load_manual_data,
 )
 from services.db_schema import (
     init_db,
@@ -146,12 +77,7 @@ from services.db_schema import (
 
 # ── Item helpers (extracted to services/items.py) ─────────────────────────
 from services.items import (
-    _build_item_description,
-    _build_item_type,
-    _extract_srd_dice,
-    _item_rarity_for_level,
     _resolve_item_key,
-    _resolve_source,
     _split_curse_text,
 )
 from services.schema import (
@@ -178,6 +104,20 @@ import logging as _logging
 import logging.handlers as _logging_handlers
 import time as _time
 import uuid as _uuid
+__all__ = [
+    "CLASSES",
+    "FLEXIBLE_ASI_RACES",
+    "INVOCATION_LEVELS",
+    "INVOCATION_PICKS",
+    "MANEUVER_LEVELS",
+    "METAMAGIC_LEVELS",
+    "METAMAGIC_PICKS",
+    "MPMM_ASI_RACES",
+    "PACT_BOON_LEVELS",
+    "RACES",
+    "SUBCLASS_FEATURES",
+    "annotations",
+]
 
 _logging.basicConfig(
     level=_logging.INFO,
@@ -502,7 +442,7 @@ def status_page(request: Request):
                 })
         finally:
             conn.close()
-    except Exception as exc:                                          # noqa: BLE001
+    except Exception:                                                   # noqa: BLE001
         events = []
     return _render("status.html", request=request, status=status, degraded=degraded,
                    checks=[c for c in checks.values()], events=events)

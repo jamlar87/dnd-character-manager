@@ -174,7 +174,8 @@ def traits_from_app_data() -> dict:
     if str(REPO) not in sys.path:
         sys.path.insert(0, str(REPO))
     import main  # noqa: PLC0415
-    import routes.characters  # noqa: F401,PLC0415  (runs the manual merge)
+    import routes.characters as _routes_characters  # noqa: PLC0415  (runs the manual merge)
+    _ = _routes_characters
     owners: dict[str, set] = {}
     for race_name, race in (getattr(main, "RACES", {}) or {}).items():
         if not isinstance(race, dict):
