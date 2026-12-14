@@ -178,6 +178,13 @@ try:
 except Exception:
     SRD_SPELLS = []
 
+if not SRD_SPELLS:
+    # The sibling campaign-expert checkout is absent on CI / fresh clones, so the import
+    # above yields nothing. Fall back to the tracked SRD cache — same dnd5eapi 2014 data,
+    # same shape (name, damage.damage_at_character_level) — so spell tests stay meaningful
+    # instead of silently iterating an empty registry.
+    SRD_SPELLS = _load_json_cache("spells.json")
+
 # ── Spell dice roll lookup (for card indicators) ────────────────────────────
 
 

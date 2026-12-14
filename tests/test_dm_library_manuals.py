@@ -10,9 +10,19 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+from core.data import _scan_manual_pdfs
 from js_bundle import read_js
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# The manual tree is the install's own manuals/ PDF library — user data that a CI
+# checkout never has. Content assertions skip where the library is absent; the
+# template/JS structure tests stay on everywhere (they need no PDFs).
+requires_library = pytest.mark.skipif(
+    not _scan_manual_pdfs(),
+    reason="no manuals/ PDF library on this machine (CI checkouts have none)",
+)
 
 
 def asset_payload() -> dict:
@@ -23,6 +33,7 @@ def asset_payload() -> dict:
 
 
 class TestTheManualTreeRidesInTheAsset:
+    @requires_library
     def test_the_asset_carries_the_tree(self, client, seeded_db, auth_headers):
         client.get("/dm-tools", headers=auth_headers)
         groups = asset_payload().get("manuals")
@@ -39,6 +50,7 @@ class TestTheManualTreeRidesInTheAsset:
         assert "collapse-header" not in panel
         assert "renderManualGroups" in read_js("dm_tools.js")
 
+    @requires_library
     def test_every_row_keeps_its_open_link(self, client, seeded_db, auth_headers):
         client.get("/dm-tools", headers=auth_headers)
         rows = [m for g in asset_payload()["manuals"] for m in g["items"]]
@@ -50,6 +62,7 @@ class TestTheManualTreeRidesInTheAsset:
             assert m.get("s") or m.get("p"), f"row has no link target: {m}"
         assert any(m.get("mb") for m in rows), "sizes were dropped, so MB labels vanish"
 
+    @requires_library
     def test_the_group_and_row_counts_still_render(self, client, seeded_db, auth_headers):
         html = client.get("/dm-tools", headers=auth_headers).text
         groups = asset_payload()["manuals"]
