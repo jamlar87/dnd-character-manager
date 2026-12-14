@@ -19,6 +19,14 @@ import core.data as core_data  # MANUALS_BASE lives in core/data.py now
 from core.data import _scan_manual_pdfs
 from main import app
 
+# The manuals/ PDF library is user data (symlinks into the DnD-Manuals tree);
+# CI checkouts have none, so content assertions skip there. The scan tests below
+# build synthetic trees and stay on everywhere.
+requires_library = pytest.mark.skipif(
+    not _scan_manual_pdfs(),
+    reason="no manuals/ PDF library on this machine (CI checkouts have none)",
+)
+
 DB_PATH = Path(__file__).parent.parent / "data" / "characters.db"
 # Emails registered by this module's client fixture. Teardown deletes ONLY these:
 # a wildcard LIKE '%npc-%' purge would wipe users other xdist workers are using.
@@ -120,6 +128,7 @@ def _manual_rows(client, dm_headers):
     return [m["n"] for group in payload["manuals"] for m in group["items"]]
 
 
+@requires_library
 def test_manuals_tab_lists_each_book_once(client, dm_headers):
     html = client.get("/dm-tools", headers=dm_headers).text
     assert html.count('data-tab="manuals"') == 1  # the tab itself exists
@@ -138,12 +147,14 @@ def test_manuals_tab_lists_each_book_once(client, dm_headers):
     assert '>📄</span>' in js and 'title="' in js
 
 
+@requires_library
 def test_manuals_tab_has_no_floral_dragon_duplicate(client, dm_headers):
     """The reported bug: Field_Guide_to_Floral_Dragons appeared twice."""
     names = _manual_rows(client, dm_headers)
     assert names.count("Field_Guide_to_Floral_Dragons") == 1
 
 
+@requires_library
 def test_reference_manuals_api_names_are_unique(client, dm_headers):
     data = client.get("/api/reference/manuals", headers=dm_headers).json()
     names = data["manuals"]
