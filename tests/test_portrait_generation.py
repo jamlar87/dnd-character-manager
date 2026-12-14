@@ -385,13 +385,20 @@ class TestOneGeneratorForBothApps:
         assert seen.get("during") is True
         assert not ref_portraits.interactive_active(), "the claim must always be released"
 
-    def test_backfill_yields_while_a_user_generation_runs(self):
+    def test_backfill_yields_while_a_user_generation_runs(self, monkeypatch, tmp_path):
         import asyncio
         import importlib.util
         import pathlib
         import time as _time
 
         from services import ref_portraits
+
+        # Hermetic marker — see test_generation_claims_interactive_priority.
+        # Without it a parallel xdist worker's clear_interactive() unlinks the
+        # repo-root marker between mark_interactive() and the first poll, and
+        # the batch never sees the claim (returns False, never "stood down").
+        monkeypatch.setattr(ref_portraits, "INTERACTIVE_MARKER",
+                            tmp_path / ".user-generating")
 
         spec = importlib.util.spec_from_file_location(
             "gen_portraits", pathlib.Path("scripts/generate_portraits.py"))
@@ -417,13 +424,18 @@ class TestOneGeneratorForBothApps:
         finally:
             ref_portraits.clear_interactive()
 
-    def test_backfill_does_not_wait_when_nobody_is_generating(self):
+    def test_backfill_does_not_wait_when_nobody_is_generating(self, monkeypatch, tmp_path):
         import asyncio
         import importlib.util
         import pathlib
         import time as _time
 
         from services import ref_portraits
+
+        # Hermetic marker: this test's leading clear_interactive() must not
+        # unlink a marker another xdist worker is still holding.
+        monkeypatch.setattr(ref_portraits, "INTERACTIVE_MARKER",
+                            tmp_path / ".user-generating")
 
         spec = importlib.util.spec_from_file_location(
             "gen_portraits2", pathlib.Path("scripts/generate_portraits.py"))

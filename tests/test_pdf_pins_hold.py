@@ -16,10 +16,20 @@ import re
 
 import pytest
 
+from core.data import _scan_manual_pdfs
+
 HERE = pathlib.Path(__file__).resolve().parent.parent
 META = HERE / "data" / "manual_data" / "_meta.json"
 PINS = HERE / "data" / "manual_data" / "_pdf_pins.json"
 CACHE = HERE / "data" / "manual_cache"
+
+# The pinned files live under manuals/ — user data (symlinks into the
+# DnD-Manuals tree) that CI checkouts don't have. The pin-vs-map consistency
+# test only reads tracked JSON and stays on everywhere.
+requires_library = pytest.mark.skipif(
+    not _scan_manual_pdfs(),
+    reason="no manuals/ PDF library on this machine (CI checkouts have none)",
+)
 
 
 def _pins() -> dict:
@@ -41,6 +51,7 @@ def test_pin_matches_the_live_pdf_map():
                        "\nrun: .venv/bin/python3 scripts/repair_manual_paths.py --apply")
 
 
+@requires_library
 def test_pinned_files_exist_and_hold_the_book():
     for slug, pin in _pins().items():
         path = HERE / "manuals" / pin["path"]
