@@ -20,6 +20,9 @@ from core.data import _scan_manual_pdfs
 from main import app
 
 DB_PATH = Path(__file__).parent.parent / "data" / "characters.db"
+# Emails registered by this module's client fixture. Teardown deletes ONLY these:
+# a wildcard LIKE '%npc-%' purge would wipe users other xdist workers are using.
+_REGISTERED_EMAILS: list[str] = []
 
 
 # ── Fixtures ────────────────────────────────────────────────────────────────
@@ -31,6 +34,7 @@ def client():
         email = f"npc-{uuid.uuid4().hex[:8]}@example.com"
         resp = c.post("/register", data={"email": email, "password": "TestPass123!"})
         assert resp.status_code in (200, 303), f"register failed: {resp.status_code}"
+        _REGISTERED_EMAILS.append(email)
         yield c
 
 
@@ -41,14 +45,21 @@ def dm_headers(client):
 
 @pytest.fixture(scope="module", autouse=True)
 def cleanup_npc_users():
-    """Delete every throwaway npc-* user registered by this module."""
+    """Delete only the throwaway users THIS module registered (xdist-safe)."""
     yield
+    if not _REGISTERED_EMAILS:
+        return
     db = sqlite3.connect(DB_PATH)
-    for (uid,) in db.execute("SELECT id FROM users WHERE email LIKE '%npc-%'").fetchall():
-        db.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
-        db.execute("DELETE FROM users WHERE id=?", (uid,))
-    db.commit()
-    db.close()
+    try:
+        marks = ",".join("?" * len(_REGISTERED_EMAILS))
+        for (uid,) in db.execute(
+            f"SELECT id FROM users WHERE email IN ({marks})", _REGISTERED_EMAILS
+        ).fetchall():
+            db.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
+            db.execute("DELETE FROM users WHERE id=?", (uid,))
+        db.commit()
+    finally:
+        db.close()
 
 
 # ── _scan_manual_pdfs() ─────────────────────────────────────────────────────

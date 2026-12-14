@@ -26,6 +26,9 @@ from routes.characters.helpers import (
 )
 
 DB_PATH = Path(__file__).parent.parent / "data" / "characters.db"
+# Emails registered by this module's client fixture. Teardown deletes ONLY these:
+# a wildcard LIKE '%npc-%' purge would wipe users other xdist workers are using.
+_REGISTERED_EMAILS: list[str] = []
 FGFD_DISPLAY = "(Field Guide to Floral Dragons, p.14)"
 MM_DISPLAY = "(Monster Manual, p.100)"
 
@@ -39,6 +42,7 @@ def client():
         email = f"npc-{uuid.uuid4().hex[:8]}@example.com"
         resp = c.post("/register", data={"email": email, "password": "TestPass123!"})
         assert resp.status_code in (200, 303), f"register failed: {resp.status_code}"
+        _REGISTERED_EMAILS.append(email)
         yield c
 
 
@@ -50,17 +54,19 @@ def dm_headers(client):
 
 @pytest.fixture(scope="module", autouse=True)
 def _purge_test_users():
-    """Delete every npc-* user (and its sessions) created by this module."""
+    """Delete only the npc-* users THIS module registered (xdist-safe)."""
     yield
-    if not DB_PATH.exists():
+    if not _REGISTERED_EMAILS or not DB_PATH.exists():
         return
     con = sqlite3.connect(str(DB_PATH))
     try:
+        marks = ",".join("?" * len(_REGISTERED_EMAILS))
         con.execute(
             "DELETE FROM sessions WHERE user_id IN "
-            "(SELECT id FROM users WHERE email LIKE '%npc-%')"
+            f"(SELECT id FROM users WHERE email IN ({marks}))",
+            _REGISTERED_EMAILS,
         )
-        con.execute("DELETE FROM users WHERE email LIKE '%npc-%'")
+        con.execute(f"DELETE FROM users WHERE email IN ({marks})", _REGISTERED_EMAILS)
         con.commit()
     finally:
         con.close()

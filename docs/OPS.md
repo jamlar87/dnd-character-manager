@@ -96,11 +96,19 @@ python -m compileall -q main.py data.py routes pdf_generator.py
 # Full suite
 .venv/bin/python -m pytest -q --disable-warnings --maxfail=1
 
+# Parallel (pytest-xdist) — ~14 min on 4 cores vs ~26 min serial
+.venv/bin/python -m pytest tests/ -q --disable-warnings -n auto
+
 # Focused sets
 .venv/bin/python -m pytest tests/test_progression_matrix.py -q
 .venv/bin/python -m pytest tests/test_pdf_generation.py -q
 .venv/bin/python -m pytest tests/test_template_rendering.py -q
 ```
+
+> xdist caveat: module-scoped fixtures that register users against the shared
+> default DB must track their own emails for teardown. A wildcard `%npc-%`
+> purge races across workers — one worker's cleanup deletes another's live
+> user mid-test (fixed in test_source_filter.py / test_manuals_tab.py).
 
 ## Config env vars
 
