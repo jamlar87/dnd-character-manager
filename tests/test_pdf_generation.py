@@ -22,9 +22,22 @@ from pdf_generator import (
     _build_condensed_features,
     _build_spell_appendix_text,
     _get_spell_cache,
+    _resolve_template,
     build_char_data,
     fill_official_sheet,
 )
+
+# The official WotC fillable sheet is user data (a 350KB PDF resolved from
+# machine-specific paths); CI checkouts never have it, so every test that
+# renders through the template skips there instead of false-failing.
+try:
+    _resolve_template()
+except FileNotFoundError:
+    requires_template = pytest.mark.skipif(
+        True, reason="official WotC fillable sheet absent (user data, not in CI)")
+else:
+    requires_template = pytest.mark.skipif(
+        False, reason="official WotC fillable sheet absent (user data, not in CI)")
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -64,6 +77,7 @@ def _fetch_pdf(client, headers, char_id):
 # ── PDF route smoke tests ──────────────────────────────────────────────────
 
 class TestPdfRoute:
+    @requires_template
     def test_pdf_returns_valid_bytes(self, client, auth_headers, seeded_db):
         # A level-1 Fighter: no spell appendix, minimal pages.
         cid = _create(client, auth_headers, class_name="Fighter", level=1)
@@ -77,6 +91,7 @@ class TestPdfRoute:
         # L3 prepared caster with ~19 spells, one spell per page).
         assert len(reader.pages) <= 8, f"unexpected page count: {len(reader.pages)}"
 
+    @requires_template
     def test_pdf_field_values(self, client, auth_headers, seeded_db):
         cid = _create(client, auth_headers)
         data = _fetch_pdf(client, auth_headers, cid)
@@ -186,6 +201,7 @@ class TestSpellCache:
 # ── Direct fill smoke (no HTTP) ────────────────────────────────────────────
 
 class TestFillDirect:
+    @requires_template
     def test_fill_official_sheet_returns_bytes(self, client, auth_headers, seeded_db):
         cid = _create(client, auth_headers)
         row = _row(seeded_db["db_path"], cid)
@@ -204,6 +220,7 @@ class TestFillDirect:
 class TestPdfPlayerName:
     """The sheet used to print the bare account id ("1") as the player name."""
 
+    @requires_template
     def test_player_name_is_account_derived_not_raw_id(self, client, auth_headers, seeded_db):
         cid = _create(client, auth_headers, name="Player Name Probe")
         resp = client.get(f"/api/character/{cid}/pdf", headers=auth_headers)

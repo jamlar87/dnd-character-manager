@@ -361,9 +361,16 @@ class TestOneGeneratorForBothApps:
         assert r.json()["provider"] == ai.PORTRAIT_PROVIDER
         assert not fake_dm["payloads"], "the DM must not be asked to paint free text"
 
-    def test_generation_claims_interactive_priority(self, client, seeded_db, auth_headers, monkeypatch):
+    def test_generation_claims_interactive_priority(self, client, seeded_db, auth_headers, monkeypatch, tmp_path):
         """The backfill must see a user's generation as in-flight, then released."""
         from services import dm_portraits, ref_portraits
+
+        # Hermetic marker: the real one lives at the repo root and is shared by
+        # every process on the box. Under xdist a parallel worker's
+        # clear_interactive() unlinks it mid-generation and the claim reads
+        # False through no fault of this route. Point it at a per-test path.
+        monkeypatch.setattr(ref_portraits, "INTERACTIVE_MARKER",
+                            tmp_path / ".user-generating")
 
         seen = {}
 
