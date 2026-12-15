@@ -1858,7 +1858,10 @@ def mark_interactive() -> None:
     with _interactive_lock:
         _interactive_depth += 1
         try:
-            INTERACTIVE_MARKER.write_text(str(_interactive_depth))
+            # Stamp the owner: clear_interactive() only removes a marker this
+            # process wrote, so one release can never drop another process's
+            # claim (multi-worker web app, or a manual script alongside it).
+            INTERACTIVE_MARKER.write_text(f"pid:{os.getpid()}")
         except OSError:
             pass
 
@@ -1869,10 +1872,19 @@ def clear_interactive() -> None:
     with _interactive_lock:
         _interactive_depth = max(0, _interactive_depth - 1)
         if _interactive_depth == 0:
+            # Ownership check: only a marker THIS process wrote may go away
+            # here. A foreign stamp (another process still generating, or a
+            # pre-upgrade marker) stays put -- a release must never drop
+            # someone else's claim. Stale markers retire via MAX_AGE.
             try:
-                INTERACTIVE_MARKER.unlink()
+                owner = INTERACTIVE_MARKER.read_text().strip()
             except OSError:
-                pass
+                owner = ""
+            if owner == f"pid:{os.getpid()}":
+                try:
+                    INTERACTIVE_MARKER.unlink()
+                except OSError:
+                    pass
 
 
 def interactive_active(window: int = INTERACTIVE_MAX_AGE) -> bool:

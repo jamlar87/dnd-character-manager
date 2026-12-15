@@ -385,6 +385,37 @@ class TestOneGeneratorForBothApps:
         assert seen.get("during") is True
         assert not ref_portraits.interactive_active(), "the claim must always be released"
 
+    def test_clear_only_unlinks_its_own_stamp(self, monkeypatch, tmp_path):
+        """A release must never drop another process's claim (pid stamp)."""
+        import os
+
+        from services import ref_portraits
+
+        monkeypatch.setattr(ref_portraits, "INTERACTIVE_MARKER",
+                            tmp_path / ".user-generating")
+        marker = ref_portraits.INTERACTIVE_MARKER
+
+        # Our own stamp: mark then clear removes it.
+        ref_portraits.mark_interactive()
+        assert marker.read_text() == f"pid:{os.getpid()}"
+        assert ref_portraits.interactive_active()
+        ref_portraits.clear_interactive()
+        assert not marker.exists(), "our own claim must be released"
+
+        # A foreign stamp survives our release -- the production race: two
+        # processes generate, the first to finish used to unlink the marker
+        # and let the batch resume while the second was still painting.
+        marker.write_text("pid:999999")
+        ref_portraits.clear_interactive()
+        assert marker.exists(), "another process's claim must survive"
+        assert ref_portraits.interactive_active()
+
+        # Legacy (pre-pid-stamp) content is not ours either -- it stays and
+        # retires via INTERACTIVE_MAX_AGE.
+        marker.write_text("2")
+        ref_portraits.clear_interactive()
+        assert marker.exists()
+
     def test_backfill_yields_while_a_user_generation_runs(self, monkeypatch, tmp_path):
         import asyncio
         import importlib.util
