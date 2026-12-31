@@ -36,6 +36,7 @@ SHEET_JS_PARTS: tuple[str, ...] = (
     "sheet/story.js",
     "sheet/summons.js",
     "sheet/live.js",
+    "sheet/prof-info.js",
 )
 
 DM_TOOLS_JS_PARTS: tuple[str, ...] = (

@@ -216,6 +216,12 @@
 /* Proficiency badges */
 .prof-badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 10px; font-size:0.72rem; font-weight: 500; margin: 0.1rem 0.2rem 0.1rem 0; background: rgba(100,149,237,0.1); border: 1px solid rgba(100,149,237,0.25); color: #90b4f0; }
 
+/* Tool roll chips — the exact proficiency portion added to checks with a tool.
+   Plain (+N) = proficient; ★ +NN bold accent = expertise (doubled). Matches
+   the skills-column value styling so the two read consistently. */
+.tool-roll { color: var(--accent); font-weight: 600; font-size: 0.68rem; margin-left: 0.2rem; white-space: nowrap; cursor: help; }
+.tool-roll.expert { font-weight: 700; }
+
 /* ── Main panel ── */
 .sheet-main { flex: 1; min-width: 0; width: 100%; }
 
@@ -251,6 +257,23 @@
 .cond-popout .cond-desc { color: var(--text-muted); margin: 0.3rem 0; line-height: 1.4; }
 .cond-popout .cond-dismiss { display: block; margin-top: 0.4rem; width: 100%; padding: 0.2rem; border: 1px solid var(--danger); border-radius: 4px; background: transparent; color: var(--danger); cursor: pointer; font-size:0.72rem; }
 .cond-popout .cond-dismiss:hover { background: var(--danger); color: #fff; }
+
+/* ── Proficiency pop-out details (.prof-info-popout; static/sheet/prof-info.js) ── */
+.prof-badge[data-kind][data-prof], .defense-badge[data-kind][data-prof] { cursor: pointer; }
+.prof-badge[data-kind][data-prof]:hover { filter: brightness(1.18); }
+.prof-info-popout { max-width: 320px; min-width: 240px; line-height: 1.45; }
+.pi-head { display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.35rem; }
+.pi-tag { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border: 1px solid var(--border); border-radius: 4px; padding: 0.05rem 0.3rem; white-space: nowrap; }
+.pi-title { font-size: 0.82rem; }
+.prof-info-popout p { margin: 0.25rem 0; color: var(--text-muted); }
+.prof-info-popout ul { margin: 0.3rem 0; padding-left: 1.1rem; color: var(--text-muted); }
+.prof-info-popout li { margin: 0.15rem 0; }
+.weapon-stats { display: grid; grid-template-columns: auto auto 1fr; gap: 0.1rem 0.5rem; margin: 0.35rem 0; padding: 0.35rem 0.5rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; }
+.ws-label { color: var(--text-muted); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.ws-val { font-weight: 600; }
+.weapon-note, .pi-hint { display: block; font-style: italic; color: var(--text-muted); font-size: 0.68rem; margin-top: 0.25rem; }
+.pi-bonus { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px dashed var(--border); color: var(--text); }
+.pi-foot { margin-top: 0.4rem; font-size: 0.62rem; color: var(--text-muted); opacity: 0.7; text-align: center; }
 
 /* Death saves */
 .ds-box { display: flex; gap: 0.4rem; }

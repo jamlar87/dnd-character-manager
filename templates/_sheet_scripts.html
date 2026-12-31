@@ -4,6 +4,9 @@
    per-request data and must never be cached. Character-independent tables
    (classes, races, feats, summons, ...) live in /static/sheet-ref.js. */
 window.SHEETCFG = {
+  // Pop-out detail payload for proficiency badges (built server-side by
+  // core/prof_info.build_prof_info; consumed by /static/sheet/prof-info.js)
+  profInfo: {{ prof_info|tojson }},
   charId: {{ character.id }},
   charLevel: {{ character.level }},
   charAsiHistory: {{ character.asi_history|tojson if character.asi_history else '[]' }},

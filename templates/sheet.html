@@ -441,7 +441,7 @@
         <!-- Save Proficiencies -->
         {% if character.save_proficiencies %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Save Prof.</div>
-        {% for s in character.save_proficiencies %}<span class="defense-badge" style="background:rgba(100,149,237,0.12);border:1px solid #6495ed;color:#6495ed;font-size:0.72rem;">💪 {{ s[:3]|upper }} save</span>{% endfor %}
+        {% for s in character.save_proficiencies %}<span class="defense-badge" data-kind="save" data-prof="{{ s }}" style="background:rgba(100,149,237,0.12);border:1px solid #6495ed;color:#6495ed;font-size:0.72rem;">💪 {{ s[:3]|upper }} save</span>{% endfor %}
         {% endif %}
         {% set has_defenses = has_resist or has_immune or character.damage_vulnerabilities or merged_condition_immune or character.save_proficiencies or item_effects.notes %}
         {% if not has_defenses %}
@@ -501,25 +501,26 @@
         <!-- Armor -->
         {% if merged_armor_profs %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Armor</div>
-        <span id="prof-badges-armor_proficiencies">{% for a in merged_armor_profs %}<span class="prof-badge">{{ a }}{% if a in racial_effects.armor_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %}</span>{% endfor %}</span>
+        <span id="prof-badges-armor_proficiencies">{% for a in merged_armor_profs %}<span class="prof-badge" data-kind="armor" data-prof="{{ a }}">{{ a }}{% if a in racial_effects.armor_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %}</span>{% endfor %}</span>
         <span class="prof-display" data-field="armor_proficiencies" style="display:none">{{ character.armor_proficiencies|join(', ') if character.armor_proficiencies else '' }}</span>
         {% endif %}
         <!-- Weapons -->
         {% if merged_weapon_profs %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Weapons</div>
-        <span id="prof-badges-weapon_proficiencies">{% for w in merged_weapon_profs %}<span class="prof-badge">{{ w }}{% if w in racial_effects.weapon_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %}</span>{% endfor %}</span>
+        <span id="prof-badges-weapon_proficiencies">{% for w in merged_weapon_profs %}<span class="prof-badge" data-kind="weapon" data-prof="{{ w }}">{{ w }}{% if w in racial_effects.weapon_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %}</span>{% endfor %}</span>
         <span class="prof-display" data-field="weapon_proficiencies" style="display:none">{{ character.weapon_proficiencies|join(', ') if character.weapon_proficiencies else '' }}</span>
         {% endif %}
         <!-- Tools -->
         {% if merged_tool_profs %}
+        {% set exp_lc = char_expertise | map('lower') | list %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Tools</div>
-        <span id="prof-badges-tool_proficiencies">{% for t in merged_tool_profs %}<span class="prof-badge">{{ t }}{% if t in racial_effects.tool_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %}</span>{% endfor %}</span>
+        <span id="prof-badges-tool_proficiencies">{% for t in merged_tool_profs %}{% set t_exp = t | lower in exp_lc %}<span class="prof-badge" data-kind="tool" data-prof="{{ t }}">{{ t }}{% if t in racial_effects.tool_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %} <span class="tool-roll{% if t_exp %} expert{% endif %}">{% if t_exp %}★ +{{ prof * 2 }}{% else %}+{{ prof }}{% endif %}</span></span>{% endfor %}</span>
         <span class="prof-display" data-field="tool_proficiencies" style="display:none">{{ character.tool_proficiencies|join(', ') if character.tool_proficiencies else '' }}</span>
         {% endif %}
         <!-- Languages -->
         {% if character.languages %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Languages</div>
-        <span id="prof-badges-languages">{% for l in character.languages %}<span class="prof-badge">{{ l }}</span>{% endfor %}</span>
+        <span id="prof-badges-languages">{% for l in character.languages %}<span class="prof-badge" data-kind="language" data-prof="{{ l }}">{{ l }}</span>{% endfor %}</span>
         <span class="prof-display" data-field="languages" style="display:none">{{ character.languages|join(', ') }}</span>
         {% endif %}
         {% set has_profs = merged_armor_profs or merged_weapon_profs or merged_tool_profs or character.languages %}
@@ -551,7 +552,7 @@
         <strong>Proficiency Bonus</strong> (<strong>+{{ character.proficiency_bonus }}</strong>) — adds to attack rolls with proficient weapons, ability checks with proficient tools/skills, saving throws with proficient saves, and spell save DC (PHB p.173-174).<br><br>
         <strong>Armor</strong> — wearing armor without proficiency imposes disadvantage on Strength/Dexterity checks, saving throws, and prevents casting spells (PHB p.144).<br><br>
         <strong>Weapons</strong> — without proficiency, you don't add your proficiency bonus to attack rolls (PHB p.146).<br><br>
-        <strong>Tools</strong> — add proficiency bonus to ability checks made with a tool you're proficient in (PHB p.154).<br><br>
+        <strong>Tools</strong> — add proficiency bonus to ability checks made with a tool you're proficient in (PHB p.154). The chip beside each tool is that exact bonus: +{{ character.proficiency_bonus }} proficient; <span style="color:var(--accent);font-weight:700">★ +{{ (character.proficiency_bonus or 2) * 2 }}</span> where Expertise doubles it.<br><br>
         <strong>Languages</strong> — you can speak, read, and sign languages you know (PHB p.123-124).
       </div>
     </div>

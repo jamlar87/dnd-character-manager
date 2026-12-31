@@ -110,7 +110,7 @@ function showProfPicker(type, title, masterList, field) {
   const helpBlurbs = {
     armor: "Without proficiency: disadvantage on STR/DEX ability checks, saving throws, and attack rolls — and you can't cast spells while wearing it.",
     weapon: `Add your proficiency bonus (+${SHEETCFG.charProfBonus}) to attack rolls with proficient weapons. You can still use non-proficient weapons, but without the bonus.`,
-    tool: "Add your proficiency bonus to ability checks made with these tools. Tool proficiency often stacks with relevant skill proficiency for advantage.",
+    tool: `Add your proficiency bonus (+${SHEETCFG.charProfBonusOrDefault}) to ability checks made with these tools. Tool proficiency often stacks with relevant skill proficiency for advantage.`,
     language: "You can speak, read, and write these languages fluently. Secret languages (Druidic, Thieves' cant) require special class features to learn.",
   };
   
@@ -175,6 +175,19 @@ const PROF_SECTION_LABELS = {
   languages: 'Languages'
 };
 
+// Tool badge = name + the exact roll chip shown on the rendered sheet.
+// Plain "+N" for proficiency, "★ +NN" bold for expertise (doubled bonus).
+// Mirrors templates/sheet.html prof-badges-tool_proficiencies rendering.
+function toolBadgeHtml(p) {
+  const cfg = window.SHEETCFG || {};
+  const prof = parseInt(cfg.charProfBonusOrDefault, 10) || 2;
+  const expSet = new Set((cfg.charExpertise || []).map(s => String(s).toLowerCase()));
+  const isExp = expSet.has(String(p).toLowerCase());
+  const val = isExp ? prof * 2 : prof;
+  const label = isExp ? `★ +${val}` : `+${val}`;
+  return `<span class="prof-badge" data-kind="tool" data-prof="${String(p).replace(/"/g, '&quot;')}">${p} <span class="tool-roll${isExp ? ' expert' : ''}">${label}</span></span>`;
+}
+
 function updateProfBadges(field) {
   const profs = getCurrentProfs(field);
   let container = document.getElementById('prof-badges-' + field);
@@ -193,8 +206,14 @@ function updateProfBadges(field) {
     return;
   }
 
-  // Build badge HTML
-  const badgesHtml = profs.map(p => `<span class="prof-badge">${p}</span>`).join('');
+  // Build badge HTML — tools carry their exact roll chip; others stay plain.
+  // data-kind/data-prof feed the pop-out details in /static/sheet/prof-info.js.
+  const FIELD_KIND = {armor_proficiencies: 'armor', weapon_proficiencies: 'weapon',
+                      tool_proficiencies: 'tool', languages: 'language'};
+  const kind = FIELD_KIND[field] || '';
+  const badgesHtml = (field === 'tool_proficiencies'
+    ? profs.map(toolBadgeHtml)
+    : profs.map(p => `<span class="prof-badge" data-kind="${kind}" data-prof="${String(p).replace(/"/g, '&quot;')}">${p}</span>`)).join('');
 
   if (container) {
     container.innerHTML = badgesHtml;

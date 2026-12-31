@@ -880,6 +880,18 @@ def character_sheet(char_id: int, request: Request):
 
     from services.leveling import xp_progress
 
+    # Rich pop-out descriptions for every rendered proficiency badge (see
+    # core/prof_info.py; front-end is static/sheet/prof-info.js). Keyed by
+    # "<kind>|<display name>" to match the badges' data-kind/data-prof attrs.
+    from core.prof_info import build_prof_info
+    prof_info = build_prof_info({
+        "armor": list(merged_armor_profs or []),
+        "weapon": list(merged_weapon_profs or []),
+        "tool": list(merged_tool_profs or []),
+        "language": list(char.get("languages") or []),
+        "save": list(char.get("save_proficiencies") or []),
+    })
+
     return _render("sheet.html", request=request, xp_prog=xp_progress(char.get("xp"), char.get("level")),
                    character=char, spells=spells,
                    mi_spells_data=mi_spells_data,
@@ -901,6 +913,7 @@ def character_sheet(char_id: int, request: Request):
                    merged_weapon_profs=merged_weapon_profs,
                    merged_tool_profs=merged_tool_profs,
                    racial_effects=racial_effects,
+                   prof_info=prof_info,
                    darkvision_ft=darkvision_ft, darkvision_source=darkvision_source,
                    item_attunement_json=item_attunement_json,
                    item_attunement_dict=item_attunement_dict,
