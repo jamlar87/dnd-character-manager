@@ -514,7 +514,7 @@
         {% if merged_tool_profs %}
         {% set exp_lc = char_expertise | map('lower') | list %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Tools</div>
-        <span id="prof-badges-tool_proficiencies">{% for t in merged_tool_profs %}{% set t_exp = t | lower in exp_lc %}<span class="prof-badge" data-kind="tool" data-prof="{{ t }}">{{ t }}{% if t in racial_effects.tool_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %} <span class="tool-roll{% if t_exp %} expert{% endif %}">{% if t_exp %}★ +{{ prof * 2 }}{% else %}+{{ prof }}{% endif %}</span></span>{% endfor %}</span>
+        <span id="prof-badges-tool_proficiencies">{% for t in merged_tool_profs %}{% set t_exp = t | lower in exp_lc %}<span class="prof-badge" data-kind="tool" data-prof="{{ t }}">{{ t }}{% if t in racial_effects.tool_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %} <span class="tool-roll{% if t_exp %} expert{% endif %}"{% if t_exp %} title="Doubled proficiency (+{{ prof * 2 }})"{% endif %}>{% if t_exp %}★ +{{ prof * 2 }}{% else %}+{{ prof }}{% endif %}</span></span>{% endfor %}</span>
         <span class="prof-display" data-field="tool_proficiencies" style="display:none">{{ character.tool_proficiencies|join(', ') if character.tool_proficiencies else '' }}</span>
         {% endif %}
         <!-- Languages -->

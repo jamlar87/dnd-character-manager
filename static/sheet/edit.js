@@ -185,7 +185,8 @@ function toolBadgeHtml(p) {
   const isExp = expSet.has(String(p).toLowerCase());
   const val = isExp ? prof * 2 : prof;
   const label = isExp ? `★ +${val}` : `+${val}`;
-  return `<span class="prof-badge" data-kind="tool" data-prof="${String(p).replace(/"/g, '&quot;')}">${p} <span class="tool-roll${isExp ? ' expert' : ''}">${label}</span></span>`;
+  const tip = isExp ? ` title="Doubled proficiency (+${val})"` : '';
+  return `<span class="prof-badge" data-kind="tool" data-prof="${String(p).replace(/"/g, '&quot;')}">${p} <span class="tool-roll${isExp ? ' expert' : ''}"${tip}>${label}</span></span>`;
 }
 
 function updateProfBadges(field) {
