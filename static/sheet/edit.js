@@ -175,10 +175,11 @@ const PROF_SECTION_LABELS = {
   languages: 'Languages'
 };
 
-// Tool badge = name + the exact roll chip shown on the rendered sheet.
+// Proficiency badge = name + the exact roll chip shown on the rendered sheet.
 // Plain "+N" for proficiency, "★ +NN" bold for expertise (doubled bonus).
-// Mirrors templates/sheet.html prof-badges-tool_proficiencies rendering.
-function toolBadgeHtml(p) {
+// Mirrors templates/sheet.html prof-badges-* rendering: every proficiency
+// bubble carries its exact roll chip (★ doubled when Expertise applies).
+function profBadgeHtml(p, kind) {
   const cfg = window.SHEETCFG || {};
   const prof = parseInt(cfg.charProfBonusOrDefault, 10) || 2;
   const expSet = new Set((cfg.charExpertise || []).map(s => String(s).toLowerCase()));
@@ -186,7 +187,7 @@ function toolBadgeHtml(p) {
   const val = isExp ? prof * 2 : prof;
   const label = isExp ? `★ +${val}` : `+${val}`;
   const tip = isExp ? ` title="Doubled proficiency (+${val})"` : '';
-  return `<span class="prof-badge" data-kind="tool" data-prof="${String(p).replace(/"/g, '&quot;')}">${p} <span class="tool-roll${isExp ? ' expert' : ''}"${tip}>${label}</span></span>`;
+  return `<span class="prof-badge" data-kind="${kind}" data-prof="${String(p).replace(/"/g, '&quot;')}">${p} <span class="tool-roll${isExp ? ' expert' : ''}"${tip}>${label}</span></span>`;
 }
 
 function updateProfBadges(field) {
@@ -207,14 +208,12 @@ function updateProfBadges(field) {
     return;
   }
 
-  // Build badge HTML — tools carry their exact roll chip; others stay plain.
+  // Build badge HTML — every bubble carries its exact roll chip.
   // data-kind/data-prof feed the pop-out details in /static/sheet/prof-info.js.
   const FIELD_KIND = {armor_proficiencies: 'armor', weapon_proficiencies: 'weapon',
                       tool_proficiencies: 'tool', languages: 'language'};
   const kind = FIELD_KIND[field] || '';
-  const badgesHtml = (field === 'tool_proficiencies'
-    ? profs.map(toolBadgeHtml)
-    : profs.map(p => `<span class="prof-badge" data-kind="${kind}" data-prof="${String(p).replace(/"/g, '&quot;')}">${p}</span>`)).join('');
+  const badgesHtml = profs.map(p => profBadgeHtml(p, kind)).join('');
 
   if (container) {
     container.innerHTML = badgesHtml;

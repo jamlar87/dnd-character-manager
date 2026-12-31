@@ -497,22 +497,22 @@
         <span data-action="toggleProfsBlurb" data-call='{&quot;stop&quot;:true}' title="Proficiency rules" style="cursor:pointer;font-size:0.72rem;color:var(--text-muted);margin-left:auto">ℹ️</span>
       </div>
       <div id="profs-body" style="display:none">
-      <div style="font-size:0.8rem" id="prof-section">
+      <div id="prof-section" style="font-size:0.8rem">
+        {% set exp_lc = char_expertise | map('lower') | list %}
         <!-- Armor -->
         {% if merged_armor_profs %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Armor</div>
-        <span id="prof-badges-armor_proficiencies">{% for a in merged_armor_profs %}<span class="prof-badge" data-kind="armor" data-prof="{{ a }}">{{ a }}{% if a in racial_effects.armor_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %}</span>{% endfor %}</span>
+        <span id="prof-badges-armor_proficiencies">{% for a in merged_armor_profs %}{% set a_exp = a | lower in exp_lc %}<span class="prof-badge" data-kind="armor" data-prof="{{ a }}">{{ a }}{% if a in racial_effects.armor_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %} <span class="tool-roll{% if a_exp %} expert{% endif %}"{% if a_exp %} title="Doubled proficiency (+{{ prof * 2 }})"{% endif %}>{% if a_exp %}★ +{{ prof * 2 }}{% else %}+{{ prof }}{% endif %}</span></span>{% endfor %}</span>
         <span class="prof-display" data-field="armor_proficiencies" style="display:none">{{ character.armor_proficiencies|join(', ') if character.armor_proficiencies else '' }}</span>
         {% endif %}
         <!-- Weapons -->
         {% if merged_weapon_profs %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Weapons</div>
-        <span id="prof-badges-weapon_proficiencies">{% for w in merged_weapon_profs %}<span class="prof-badge" data-kind="weapon" data-prof="{{ w }}">{{ w }}{% if w in racial_effects.weapon_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %}</span>{% endfor %}</span>
+        <span id="prof-badges-weapon_proficiencies">{% for w in merged_weapon_profs %}{% set w_exp = w | lower in exp_lc %}<span class="prof-badge" data-kind="weapon" data-prof="{{ w }}">{{ w }}{% if w in racial_effects.weapon_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %} <span class="tool-roll{% if w_exp %} expert{% endif %}"{% if w_exp %} title="Doubled proficiency (+{{ prof * 2 }})"{% endif %}>{% if w_exp %}★ +{{ prof * 2 }}{% else %}+{{ prof }}{% endif %}</span></span>{% endfor %}</span>
         <span class="prof-display" data-field="weapon_proficiencies" style="display:none">{{ character.weapon_proficiencies|join(', ') if character.weapon_proficiencies else '' }}</span>
         {% endif %}
         <!-- Tools -->
         {% if merged_tool_profs %}
-        {% set exp_lc = char_expertise | map('lower') | list %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Tools</div>
         <span id="prof-badges-tool_proficiencies">{% for t in merged_tool_profs %}{% set t_exp = t | lower in exp_lc %}<span class="prof-badge" data-kind="tool" data-prof="{{ t }}">{{ t }}{% if t in racial_effects.tool_profs %} <span style="opacity:0.5" title="Racial trait">⚡</span>{% endif %} <span class="tool-roll{% if t_exp %} expert{% endif %}"{% if t_exp %} title="Doubled proficiency (+{{ prof * 2 }})"{% endif %}>{% if t_exp %}★ +{{ prof * 2 }}{% else %}+{{ prof }}{% endif %}</span></span>{% endfor %}</span>
         <span class="prof-display" data-field="tool_proficiencies" style="display:none">{{ character.tool_proficiencies|join(', ') if character.tool_proficiencies else '' }}</span>
@@ -520,7 +520,7 @@
         <!-- Languages -->
         {% if character.languages %}
         <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.15rem;margin-top:0.3rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Languages</div>
-        <span id="prof-badges-languages">{% for l in character.languages %}<span class="prof-badge" data-kind="language" data-prof="{{ l }}">{{ l }}</span>{% endfor %}</span>
+        <span id="prof-badges-languages">{% for l in character.languages %}{% set l_exp = l | lower in exp_lc %}<span class="prof-badge" data-kind="language" data-prof="{{ l }}">{{ l }} <span class="tool-roll{% if l_exp %} expert{% endif %}"{% if l_exp %} title="Doubled proficiency (+{{ prof * 2 }})"{% endif %}>{% if l_exp %}★ +{{ prof * 2 }}{% else %}+{{ prof }}{% endif %}</span></span>{% endfor %}</span>
         <span class="prof-display" data-field="languages" style="display:none">{{ character.languages|join(', ') }}</span>
         {% endif %}
         {% set has_profs = merged_armor_profs or merged_weapon_profs or merged_tool_profs or character.languages %}
@@ -549,10 +549,10 @@
       </div>
       </div>
       <div id="profs-blurb" style="display:none;font-size:0.72rem;color:var(--text-muted);line-height:1.5;margin-top:0.5rem;padding-top:0.35rem;border-top:1px solid var(--border)">
-        <strong>Proficiency Bonus</strong> (<strong>+{{ character.proficiency_bonus }}</strong>) — adds to attack rolls with proficient weapons, ability checks with proficient tools/skills, saving throws with proficient saves, and spell save DC (PHB p.173-174).<br><br>
+        <strong>Proficiency Bonus</strong> (<strong>+{{ character.proficiency_bonus }}</strong>) — adds to attack rolls with proficient weapons, ability checks with proficient tools/skills, saving throws with proficient saves, and spell save DC (PHB p.173-174). Every proficiency bubble carries a chip with that exact bonus: <strong>+{{ character.proficiency_bonus }}</strong>, or <span style="color:var(--accent);font-weight:700">★ +{{ (character.proficiency_bonus or 2) * 2 }}</span> where Expertise doubles it.<br><br>
         <strong>Armor</strong> — wearing armor without proficiency imposes disadvantage on Strength/Dexterity checks, saving throws, and prevents casting spells (PHB p.144).<br><br>
         <strong>Weapons</strong> — without proficiency, you don't add your proficiency bonus to attack rolls (PHB p.146).<br><br>
-        <strong>Tools</strong> — add proficiency bonus to ability checks made with a tool you're proficient in (PHB p.154). The chip beside each tool is that exact bonus: +{{ character.proficiency_bonus }} proficient; <span style="color:var(--accent);font-weight:700">★ +{{ (character.proficiency_bonus or 2) * 2 }}</span> where Expertise doubles it.<br><br>
+        <strong>Tools</strong> — add proficiency bonus to ability checks made with a tool you're proficient in (PHB p.154).<br><br>
         <strong>Languages</strong> — you can speak, read, and sign languages you know (PHB p.123-124).
       </div>
     </div>
