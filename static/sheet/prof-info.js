@@ -19,12 +19,14 @@
   }
 
   let currentPopout = null;
+  let currentBadge = null;
   let dismissListener = null;
 
   function removePopout() {
     if (currentPopout) { currentPopout.remove(); currentPopout = null; }
-    if (dismissListener) { document.removeEventListener('click', dismissListener); dismissListener = null; }
+    if (dismissListener) { document.removeEventListener('click', dismissListener, true); dismissListener = null; }
     document.removeEventListener('keydown', escListener, true);
+    currentBadge = null;
   }
 
   function escListener(e) {
@@ -32,6 +34,8 @@
   }
 
   function openPopout(badge) {
+    // Re-clicking the open badge toggles it closed instead of re-rendering.
+    if (currentPopout && currentBadge === badge) { removePopout(); return; }
     removePopout();
     const info = infoFor(badge);
     if (!info) return; // unknown bubble (free-text custom entry) — nothing invented for it
@@ -46,6 +50,7 @@
       bonusLineForKind(kind) +
       '<div class="pi-foot">Click anywhere outside to close</div>';
     document.body.appendChild(popout);
+    currentPopout = popout;
 
     const rect = badge.getBoundingClientRect();
     const pw = popout.offsetWidth, ph = popout.offsetHeight;
@@ -58,15 +63,19 @@
     }
     popout.style.left = left + 'px';
     popout.style.top = top + 'px';
+    currentBadge = badge;
 
-    // Dismiss on click outside — attached after this click finishes, same rule
-    // status.js follows (a listener added mid-dispatch answers itself).
+    // Dismiss on any click outside — capture phase so stopPropagation from
+    // sheet widgets (item badges, steppers) can't swallow it; proficiency-badge
+    // clicks are skipped here since the toggle handler above owns them.
     setTimeout(() => {
       dismissListener = e => {
-        if (!popout.isConnected) { if (dismissListener) document.removeEventListener('click', dismissListener); dismissListener = null; return; }
-        if (!popout.contains(e.target)) removePopout();
+        if (!popout.isConnected) { if (dismissListener) document.removeEventListener('click', dismissListener, true); dismissListener = null; return; }
+        if (popout.contains(e.target)) return;
+        if (e.target && e.target.closest && e.target.closest('.prof-badge[data-kind], .defense-badge[data-kind]')) return;
+        removePopout();
       };
-      document.addEventListener('click', dismissListener);
+      document.addEventListener('click', dismissListener, true);
       document.addEventListener('keydown', escListener, true);
     }, 0);
   }
